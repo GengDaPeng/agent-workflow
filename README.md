@@ -1,6 +1,6 @@
 # agent-workflow
 
-多个 AI 代理（Codex、Claude Code 等）在 GitHub 上协作开发时共用的 Skill。
+多个 AI 代理（Codex、Claude Code、Antigravity 等）在 GitHub 上协作开发时共用的 Skill。
 
 ## 分层
 
