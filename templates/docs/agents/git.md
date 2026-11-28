@@ -14,7 +14,7 @@
 | 专项审查方法 | 改变系统行为或结构的改动（生产代码、数据模型、接口、迁移、运行配置），以及设计稿与用户可见页面：`zong-heng-audit`；数据治理、库表/指标口径/数据质量评审与隐私合规：`data-governance`；代理指令：`writing-for-agents`；测试：`tdd` 的 `test-design` reference；说明性注释：`two-axis-code-review` 的 `code-quality` reference（各项只留已装的 Skill） | 直接审查 |
 | 设计检查点 Skill | `zong-heng-design`，或项目自己的设计 Skill | 无，跳过设计检查点 |
 | 子代理模型 | [model-routing.md](model-routing.md) | — |
-| 修复轮次上限 | 3 | 3 |
+| 修复轮次上限 | 常规逐项修复 3 轮；满 3 轮仍未收口时暂停逐条打补丁，由当前任务主代理跳出既有审查视角做一次全局梳理并按需提交整顿版，再交第 4 轮全面复查（实施代理仅在明确整顿交接下承接该次修订）；第 4 轮仍未收口则立即停止，按本表“责任方”向用户或主控汇报分歧请裁决 | 3 轮常规修复 + 第 4 轮整顿复查后硬停（详见 `task-closure`） |
 | 合并方式 | `--merge` | `--merge` |
 | 破坏性操作例外 | 无 | 无，一律先问用户 |
 | Wayfinder 研究分支（`wayfinder`） | `research/<issue>-<topic>` | 同左 |
