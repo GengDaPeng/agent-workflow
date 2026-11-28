@@ -20,7 +20,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
    | 组 | Skill | 读的参数文件 |
    |---|---|---|
-   | 交付 | `git-workflow`、`implement`、`pr-delivery`、`pr-review`、`task-closure`、`tdd`、`diagnosing-bugs`、`two-axis-code-review` | `git.md`、`testing.md`、`domain.md`、`review.md`、`issue-tracker.md` |
+   | 交付 | `git-workflow`、`implement`、`pr-delivery`、`pr-review`、`task-closure`、`tdd`、`diagnosing-bugs`、`two-axis-code-review`、`data-governance` | `git.md`、`testing.md`、`domain.md`、`review.md`、`issue-tracker.md` |
    | 主控（需先装交付组） | `project-control`、`agent-message` | `control.md` |
    | Issue 分流与拆票 | `triage`、`to-tickets`、`domain-modeling`、`grilling` | `issue-tracker.md`、`triage-labels.md`、`domain.md` |
    | 探索 | `wayfinder`、`research`、`prototype`、`domain-modeling`、`grilling` | `issue-tracker.md`、`git.md`、`domain.md` |
@@ -31,10 +31,10 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 的自审调用 `two-axis-code-review`。`zong-heng-design` 的问法引用 `zong-heng-audit` 的十二问，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-control` 时还会顺带校验任务卡。锁检查脚本在 `git-workflow` 里。
+   `implement` 的自审调用 `two-axis-code-review`。`zong-heng-design` 的问法引用 `zong-heng-audit` 的十二问，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-control` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
-   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review --agent claude-code codex -y
+   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
    ```
 
 2. 把 [`templates/`](templates/) 复制到仓库根，按项目填写：
@@ -96,9 +96,10 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `prototype` | 做一次性原型回答设计问题（逻辑或界面） |
 | `test-audit` | 审计并清理低价值、重复或与实现耦合的测试，以及只为测试存在的生产接缝 |
 | `github-discussion` | 手动调用：创建、回复、修订、阶段收敛或关闭 GitHub Discussion |
+| `data-governance` | 数据治理与数据架构（DAMA-DMBOK2、DCMM 2.0、中国数据安全与隐私合规及可插拔行业外挂）：现状评估、库表/口径/主数据/质量评审、分类分级与事故应急 |
 
 ## 致谢
 
 `codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 由其 `code-review` 改造而来，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
 
-`git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-control`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units` 是本仓库在多代理协作中整理出的约定。
+`git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-control`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units`、`data-governance` 是本仓库在多代理协作与工程治理实践中整理出的约定与规范。
