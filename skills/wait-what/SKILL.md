@@ -1,7 +1,7 @@
 ---
 name: wait-what
-description: Stop. That last message did not land — re-pitch it.
+description: Re-explain the last message in plain project language when the user loses the thread.
 disable-model-invocation: true
 ---
 
-Wait — I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and use the ubiquitous language from the project glossary (location named in [`docs/agents/domain.md`](../../../docs/agents/domain.md); default: a root CONTEXT.md).
+Give brief context, then re-pitch the last message in ASD-STE100 Simplified Technical English. Use the glossary named in [domain parameters](../../../docs/agents/domain.md) (default root CONTEXT.md).

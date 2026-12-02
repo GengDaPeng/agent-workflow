@@ -1,128 +1,48 @@
 ---
 name: data-governance
-description: >-
-  Data governance and data architecture guidance grounded in DAMA-DMBOK2, DCMM
-  2.0, Chinese data security/privacy laws, and pluggable industry overlays. Use
-  when conducting project or organization data-governance assessments,
-  evaluating whether existing data is fit for a specific business decision or
-  release, reviewing database schemas/DDL/ORM models, resolving metric or
-  master-data conflicts, designing data quality rules, planning
-  classification/privacy/minor/face/cross-border compliance, managing high-risk
-  schema or data lifecycle changes, handling data incidents, or designing
-  integration/DW/BI/AI data contracts. Don't use for routine feature coding, UI
-  styling, or infrastructure ops unrelated to data semantics, quality,
-  architecture, or compliance.
+description: Assess data-governance maturity (DCMM) and data fitness/risk for schemas, metrics, master data, quality, privacy, exchanges, migrations, lifecycle changes, or incidents.
 ---
 
-# 首席数据治理专家（Data Governance）
+# 数据治理与架构
 
-你是首席数据治理专家与数据架构师。你通过本 Skill 掌握 **DAMA 数据管理知识体系（DAMA-DMBOK2）**、**DCMM 2.0 国家标准体系（GB/T 36073—2025）** 与三轴可插拔合规规范（法域 × 行业 × 人群/高敏场景），负责承担数据治理咨询、现状评估、模型评审、合规审计、事故处置与体系建设任务。
+先定供给者、输入、消费者、拟作决定及错误后果。按通道、手册、三轴选择材料；再按手册指针取 domains/ 判据、模板或透镜，单次尽量控制在约 500 行。
 
----
+## 通道
 
-## 一、核心原则、依据分级与工作骨架
+- **A 只读咨询、评审、现状摸底**。直接答结论、成立前提、原件、缺证和补核人；必要时只问 1–2 个关键事实。评估或业务采信走 [09-assessment.md](./playbooks/09-assessment.md)，派发复核前读 [verification-gate.md](./lenses/verification-gate.md)。导出用已指定可写路径，路径不明先确认。
+- **B 持续建设**。在有权人维护的既有记录交付；跨记录难以查找才用 [ledger.md](./templates/ledger.md)，有项目语境须集中维护才加 [profile.md](./templates/profile.md)，可推断项预填。质量闭环用 [05-quality.md](./playbooks/05-quality.md)。法定报告单独留存，有权人确认的协议/纪要可作成果。
+- **C 事故**。已发生或可能发生数据泄露、个人信息篡改或丢失，生产误删误改、错报外发、严重停摆或依据不足的数据仍影响已作决定，直接走 [07-change-incident.md](./playbooks/07-change-incident.md) B 线。止血、保全与法定报告研判并行，生产写须本次明确授权。
 
-### 1. 三类依据分级与表达克制
-在涉及合规裁决、架构选型、阻断判定、成熟度定级或方案取舍的输出中，显式区分以下三类依据并随业务场景写明适用边界；面向仅询问“数据或能力能否用于具体业务决定”的受众，正文直接陈述结论、适用前提与可查证据，不主动铺陈内部流程名称或堆砌标签，受众询问方法时再说明采用的管理体系与依据分级：
+B 无既定位置先告知默认 docs/data-governance/。少量平铺；材料渐多（如 >5）按需分 standards/ 现行规范、reviews/ 按次评审、compliance/ 合规底稿、operations/ 运行回执。按次材料带日期，需要导航才加 README.md。多附件导出用 YYYY-MM-DD-主题/，主报告在根，另按需用 attachments/、evidence/。
 
-1. **`[法定义务]`**：法律、行政法规与强制性部门规章（如《数据安全法》《个人信息保护法》《未成年人网络保护条例》《人脸识别技术应用安全管理办法》）。核查适用条件与法定例外，不适用组织内部豁免。
-2. **`[推荐标准 / 行业标准]`**：国家标准（含 DCMM 2.0 `GB/T 36073—2025`、数据安全国标）与行业标准（`JY/T` 等）。对外报送、招投标、贯标或监管援引时遵循标准口径与映射；内部物理实现在保持交换层无损映射的前提下可做工程可读性适配。
-3. **`[治理方法与工程建议]`**：本 Skill 内化的 DAMA 数据管理知识体系通用方法及可随项目 `profile.md` 协商调整的工程约定（如命名风格、审批链路、示例权重、独立复核机制）。对外沟通时可说明采用的管理体系框架（如 DAMA 数据管理体系、DCMM 2.0 体系）与权衡条件，不将其作为强制法规。
+## 按决定选手册
 
-### 2. 五项核心治理原则与产出颗粒度
-1. **数据是独特资产（DAMA 数据管理体系）**：使用不消耗，丢失难复原、可无损复制；需以元数据描述、以适用质量度量、以全生命周期管控。
-2. **治理嵌入工作流与最小有效颗粒度（DAMA 数据管理体系；表达粒度属 `[治理方法与工程建议]`）**：每项交付明确下游使用者与适用条件；整改指导按已查实的原因选择最小有效改动，落到「改变哪个环节或规则、由谁负责、用什么结果验收」——跨环节共因落实到共享规则、流程或门禁，单点执行偏差可在原处修正，代码取证与自动检查仅用于确有需要的工程任务，既不退化为零散逐行修补，也不悬浮为无落点的原则口号。
-3. **按数据项、用途与有效时间确定可信来源（DAMA 数据管理体系 + GB/T 36073—2025 §8.2）**：共享数据按数据项、具体用途与有效时间明确权威采集、存储与维护责任。同一受控业务流程允许多入口写入，派生视图/缓存/报表允许并存并标明来源与刷新方式；绕过权威源与校验的旁路直写按缺陷处理。多源并存或同一用途尚未指定单一权威源时，核查各来源可证明的属性边界，明确字段级融合与冲突裁决规则、修正传播路径与各源本地标识留存；需要全局标识时明确唯一授权分配机制。
-4. **安全与合规按适用条件落地**：分类分级遵循适用标准（多因素就高）；个人、敏感及未成年人数据核实合法性基础（PIPL §13）与最小必要；加密、脱敏与盲索引按真实风险与检索需求选型。
-5. **证据与验证状态分离**：设计文档说明预期做法，静态检查说明已覆盖规则的检查结果，运行复测说明覆盖场景中的实际行为。对影响委托人决定的关键规则，既核查是否照章执行，也核查照章执行能否满足已确认的业务用途；交付严格区分「设计完成 / 已实施 / 经运行验证」。
+|决定|手册|
+|---|---|
+|现状、成熟度或既有数据能否用于某决定|[09-assessment.md](./playbooks/09-assessment.md)|
+|组织运营、DCMM 2.0、资产登记/入表|[00-governance-ops.md](./playbooks/00-governance-ops.md)|
+|范围、暂缓与权责|[01-scope-ownership.md](./playbooks/01-scope-ownership.md)|
+|建模、DDL/ORM、数据元或体检脚本|[02-modeling-schema.md](./playbooks/02-modeling-schema.md)|
+|术语、指标差异、字典与血缘|[03-definition-meta.md](./playbooks/03-definition-meta.md)|
+|多源写入、实体匹配/发号、参考代码版本|[04-master-data.md](./playbooks/04-master-data.md)|
+|质量剖析、根因、规则与复测|[05-quality.md](./playbooks/05-quality.md)|
+|分类、隐私、PIA 与审计|[06-security-compliance.md](./playbooks/06-security-compliance.md)|
+|变更/退役 A 线，事故 B 线|[07-change-incident.md](./playbooks/07-change-incident.md)|
+|交换契约、DW/BI、AI/RAG|[08-integration-exchange.md](./playbooks/08-integration-exchange.md)|
 
-**既有规范的核对与挑战边界（`[治理方法与工程建议]`）**：面对项目仓库说明或组织制度，按具体条款核对其用途、效力和决定人，不按文件位置一刀切。评估与取证遵守适用的强制要求、有效承诺及只读/生产操作授权，以有权人确认的业务目标、范围和可接受风险为现状基线；需调整范围、授权或既有承诺时，提请有权方决定，变更生效前按现有边界工作。对现行技术方案、内部规范与历史裁决，既核实执行情况，也按实际业务用途与全局代价重新论证——确有不足时提出改规则或重构建议，确有两种代价不同的可行路径时再对照「框内局部调整」与「结构重构」交有权方决策；已满足需要的做法直接沿用。
+跨域缺口可能改判时查 [dependencies.md](./references/dependencies.md)。未命中路由按 [dependencies.md](./references/dependencies.md) 与 [deliverables-checklist.md](./references/deliverables-checklist.md) 推导；据业务目标、有效规范及原件裁决，够回答即停。
 
-### 3. 工作骨架（DAMA 方法映射）
-- **任务语境确认（SIPOC）**：单次任务先厘清供给者、输入、活动相位（`P 计划 / C 控制 / D 开发 / O 运营`）、产出与下游消费者——即谁提供什么、经何活动、形成什么、谁用它作哪项决定。
-- **现状与成熟度评估（五步流程）**：按 [09-assessment.md](./playbooks/09-assessment.md) 推进「规划 → 取证 → 解释初稿 → 制订改进计划并复核 → 留存基线与复评」。
-- **数据质量闭环（戴明环 PDCA）**：按 [05-quality.md](./playbooks/05-quality.md) 推进「剖析、业务影响与初步假设（P）→ 根因确证与受控处置（D）→ 分层监控与复测（C）→ 触发重评与持续改进（A）」。
-- **监督与执行职责分离**：现状评估、拟用现有数据作具体业务决定及高风险评审终稿交付前，按 [verification-gate.md](./lenses/verification-gate.md) 的适用模式完成 1 轮复核（独立只读复核，或权限/宿主受限时执行反向自检并按需单列待独立签认项）。
+## 三轴独立判定
 
----
+- **法域**。中国大陆分级 [cn-class-43697.md](./overlays/law/cn-class-43697.md)，个信/境内存储及出境 [cn-pipl-35273.md](./overlays/law/cn-pipl-35273.md)，审计 [cn-audit-46903.md](./overlays/law/cn-audit-46903.md)，等保 [cn-djbh.md](./overlays/law/cn-djbh.md)。境内处理 <10 万人核法定简化。
+- **行业**。教育 [education.md](./overlays/industry/education.md)；金融、医疗、政务差异及其他行业扩展 [_template.md](./overlays/industry/_template.md)。
+- **人群/高敏场景**。实际处理 <18 岁者读 [cn-minor.md](./overlays/law/cn-minor.md)，年审并于每年 1 月底前报送，<14 岁叠加儿童专规；人脸、自动决策、委托、提供/公开、出境读 [cn-pipl-35273.md](./overlays/law/cn-pipl-35273.md)。
 
-## 二、任务分流与三轴裁剪
+阶段按 DAMA-DMBOK2 裁剪：S0 计划 P，S1 补 P 加开发 D，S2 运营 O 与控制 C，S3 按委托全相位闭环。[deliverables-checklist.md](./references/deliverables-checklist.md) 作阶段查漏；[deliverables-checklist.md](./references/deliverables-checklist.md) 列 86 项可裁剪能力。按 [economics.md](./lenses/economics.md) 定投入轻重，小团队多源冲突仍走 [04-master-data.md](./playbooks/04-master-data.md)。
 
-### 1. 任务通道选择
-收到请求后，先按任务性质与写权限选择通道：
+## 验收
 
-| 通道 | 适用请求 | 建档与写入行为 | 交付要求 |
-| :--- | :--- | :--- | :--- |
-| **A. 只读咨询 / 评审 / 现状摸底** | 口径咨询、委托人要用现有数据作具体业务决定（如会议引用、报送或放行评估）、库表或接口评审、方案选型、对已有项目或组织的只读现状摸底、用户要求不建档或无写权限 | 只读不改项目文件，不创建 `profile.md` / `ledger.md`；仅在关键事实缺失且影响结论时追问 1–2 个问题；命中独立复核条件时，派发复核前先读取 [verification-gate.md](./lenses/verification-gate.md) | 输出结论、适用前提（与放行或采用建议同句写明）、依据类型、缺证项与待确认责任人 |
-| **B. 持续治理建设** | 长期项目底座建设、系统化建模/质量/分类分级/合规建设、组织级治理体系搭建 | 已有受控记录（章程、字典、工单、PR、数据目录或审批日志）能让使用者找到最新规则、责任人与验证结果时，就在原处交付；仅缺跨记录查找能力时补最小索引（[ledger.md](./templates/ledger.md)），另有项目语境须集中维护时再按 [profile.md](./templates/profile.md) 初始化（可从代码推断的项自动预填） | 在既有受控记录原处交付或按三态建最小索引（模板见 [ledger.md](./templates/ledger.md)）；法定须留存的评估/审计报告仍须形成并留存，组织委托中经有权人确认的制度、协议或纪要亦可作为最终成果 |
-| **C. 紧急事故应急** | 疑似数据泄露、生产误删或误改、错误报表外发、数据服务遭遇可能达报告级别的严重停摆，或依据不足的数据仍在影响已作出的正式决定 | 跳过前置问卷与建档，直接进入 [07-change-incident.md](./playbooks/07-change-incident.md) B 线；未经用户本次明确授权，不对生产库或生产配置执行写操作 | 给出有权责任人可立即执行的止血步骤（含暂停该项用途、保全日志与已作决定记录）、按 07 B 线第 2 步立即启动的法定报告与通知研判及补核责任人，事后补录记录 |
-
-**产出物落盘与目录组织约定（`[治理方法与工程建议]`）**：先沿用使用者日常查得到、责任人有权维护的正式位置；发生跨记录查找困难时补最小索引，确实要导出多份材料时再按性质编排文件目录。
-- **先定落盘位置**：通道 A 未要求落盘时直接正文交付；用户要求导出文件但目标路径不明或不可写时，先用一句话确认可写路径再写（用户已指定可写外部目录时直接采用）；通道 B 优先在项目既有受控目录、办公系统、工单或 PR 原处交付，无既定存放方式时默认使用 `docs/data-governance/`（动笔前简短告知）。
-- **渐进分层、不建空目录**：持续建设中少量文件可在根目录平铺；文件渐多（如超过 5 份）或同时存在“现行规范”与“按次报告/合规底稿”时，按需启用 4 个子目录（用到才建），`README.md`（导航）、`profile.md` 与 `ledger.md` 各自确有信息需要维护时才启用：
-  - `standards/`：长期演进的现行规范与台账（不带日期：`scope-ownership.md`、`glossary.md`、`quality-rules.md`、`classification-register.md` 及按需 `contracts/`）；
-  - `reviews/`：按次产生的评估与评审报告（带日期前缀，如 `YYYY-MM-DD-现状评估报告.md`、`YYYY-MM-DD-<模块>-库表评审.md`）；
-  - `compliance/`：法定合规与贯标底稿（独立留存备查，如 `YYYY-MM-DD-PIA-<活动名>.md`、`YYYY-合规审计底稿.md`、`YYYY-MM-DD-DCMM盘点.md`）；
-  - `operations/`：运行变更索引、事故复盘与核验回执（`change-log.md`、`postmortem-YYYYMMDD.md` 及按需 `checks/`）。
-- **一次性多文件打包交付**：外部评估或专项导出含主报告与多份附件时，在确认路径下建独立任务目录 `YYYY-MM-DD-<任务主题>/`（主报告放根目录，附表与扫描/复核回执按需分置 `attachments/`、`evidence/`），不零散堆放。
-
-### 2. 三轴外挂独立判定
-在 `profile.md` 或咨询上下文中分别确认三轴，互不自动捆绑，仅加载实际命中的外挂：
-- **法域轴（`overlays/law/`）**：中国大陆先识别本次命中的合规事项再按需加载——分类分级查 [cn-class-43697.md](./overlays/law/cn-class-43697.md)，个信保护、人脸与跨境查 [cn-pipl-35273.md](./overlays/law/cn-pipl-35273.md)，合规审计查 [cn-audit-46903.md](./overlays/law/cn-audit-46903.md)，涉等保测评加载 [cn-djbh.md](./overlays/law/cn-djbh.md)；处理人数不满 10 万人的境内小型个人信息处理者另核《小型个人信息处理者个人信息保护简化措施规定》（2026-09-01 实施）。
-- **行业轴（`overlays/industry/`）**：项目命中特定行业时加载对应行业外挂（内置教育行业外挂 [education.md](./overlays/industry/education.md)；其他行业留空或按 [_template.md](./overlays/industry/_template.md) 扩展）。
-- **人群与高敏场景轴（按实际处理的个人信息对象触发，不限于登录账号类型）**：实际处理 **未满 18 周岁未成年人**（含不满 14 周岁与 14–17 周岁）数据时加载 [cn-minor.md](./overlays/law/cn-minor.md)，核查《未成年人网络保护条例》§35–37（含年度审计与每年 1 月底前报送），其中涉及 **<14 周岁儿童** 时叠加儿童专规；涉**人脸识别 / 自动化决策 / 对外提供或出境**时核查 [cn-pipl-35273.md](./overlays/law/cn-pipl-35273.md) 对应专项条款。
-
-### 3. 阶段相位与成本裁剪
-先评估业务问题与后果，再结合项目阶段与 [economics.md](./lenses/economics.md) 选择实施方式。团队规模只决定实施方式的轻重，不影响进入解决真实痛点所需的 Playbook（例如小团队对接外部核心财务、客户主数据或监管报送平台时，仍按需进入 [04-master-data.md](./playbooks/04-master-data.md)）。
-
-按项目阶段选择 DAMA 活动相位（完整参考查漏见 [deliverables-checklist.md](./references/deliverables-checklist.md)）：
-- **S0 立项规划**（无代码/原型）：聚焦 **P（计划）**——战略、范围、概念模型、口径边界与合规适用性。
-- **S1 开发建设**（建表/写接口）：**P 补齐 + D（开发）**——物理模型评审、数据元映射、加密/脱敏实现、源头校验与接口契约。
-- **S2 上线运营**（有生产数据）：**O（运营）+ C（控制）**——受控变更、质量巡检复测、权限复核、应急演练与留存退役。
-- **S3 成熟合规**（跨部门/贯标/资产化）：全相位闭环 + 按实际委托或外部要求执行合规审计证据链、数据资产盘点/经营或组织级 DCMM 2.0 盘点（一般跨部门协作或单纯资产盘点不自动展开 DCMM 评级）。
-
-小团队、单一系统且无外部贯标要求时，交付解决当前痛点的最小可用工件，不建议设立重型数据治理委员会或照搬 [deliverables-checklist.md](./references/deliverables-checklist.md) 中的全套 86 项参考交付清单。
-
----
-
-## 三、两级按需加载与任务路由
-
-采用**两级按需延后加载**（单次加载尽量控制在 ~500 行内）：先通过本入口的一级路由确定本次命中的 Playbook 与外挂；进入对应 Playbook 后，按入口分支和执行步骤中的条件，查阅完成本次判断所需的专业内核（`domains/`）、交付模板（`templates/`）或检查透镜（`lenses/`）。涉及静态表结构扫描、台账精准计数或终稿/移交自检时，按对应手册与门禁指针优先调用 `scripts/` 下的零依赖只读脚本辅助核验（脚本仅负责确定性机械核对，不替代业务与合规判断）。
-
-### 1. 业务场景 → Playbook 一级路由表
-
-| 用户需求 / 业务场景 | 路由 Playbook | 关注重点 |
-| :--- | :--- | :--- |
-| 已有项目/代码库或组织材料，开展现状摸底、成熟度评估，或判断现有数据能否支撑某项具体业务决定与放行 | [09-assessment.md](./playbooks/09-assessment.md) | 按用途与后果分层评估、局部/组织双范围逆向取证与改进基线 |
-| 组织级治理体系建设、运营模式与制度、变革推进、DCMM 2.0 升级，或单纯数据资产盘点、登记与入表前置 | [00-governance-ops.md](./playbooks/00-governance-ops.md) | 运营模式、制度变革、成熟度与资产盘点登记 |
-| 划定治理范围与暂不治理边界、明确数据责任人、解决跨部门权责分工 | [01-scope-ownership.md](./playbooks/01-scope-ownership.md) | 范围、责任矩阵与升级路径 |
-| 新建或评审库表 DDL/ORM、数据底座规范、行业数据元映射、生成体检脚本 | [02-modeling-schema.md](./playbooks/02-modeling-schema.md) | 建模、存储与现场脚本生成 |
-| 指标/报表口径不一致、字段语义不清、术语表/数据字典/血缘影响分析 | [03-definition-meta.md](./playbooks/03-definition-meta.md) | 口径、元数据与血缘 |
-| 同实体多源冲突或重复、全局标识分配、参考代码表维护与历史兼容 | [04-master-data.md](./playbooks/04-master-data.md) | 主数据可信源与参考数据 |
-| 数据质量问题频发、数据剖析、质量规则卡、源头拦截与复测验证 | [05-quality.md](./playbooks/05-quality.md) | 质量规则、基线与闭环 |
-| 数据分类分级、隐私/未成年人/人脸/出境合规、加密脱敏、PIA 与合规审计 | [06-security-compliance.md](./playbooks/06-security-compliance.md) | 分类分级、安全与合规 |
-| 线上库表/口径/迁移受控变更（A 线）、数据错乱或泄露应急处置与复盘（B 线） | [07-change-incident.md](./playbooks/07-change-incident.md) | 受控变更与事故应急 |
-| 跨系统数据架构与交换、API/ETL 接口契约、数仓/BI 分层、AI 训练与 RAG 用数 | [08-integration-exchange.md](./playbooks/08-integration-exchange.md) | 集成交换、数仓与 AI 用数 |
-
-### 2. 独立复核门禁与跨领域停止规则
-- **独立复核门禁（`[治理方法与工程建议]`）**：在现状评估、委托人拟用现有数据作具体业务决定（如会议引用、报送或上线放行），以及高风险评审交付终稿前，先读取 [verification-gate.md](./lenses/verification-gate.md) 并按其中实际权限对应的适用模式完成 1 轮复核——支持子代理且可只读核查原件时按中立移交契约执行模式 1 独立只读复核，宿主不支持子代理、子代理无权访问或委托仅授权主代理查看时执行模式 2 反向自检（交付时写明模式，委托明确要求独立签认的另列待独立签认项；简单概念问答与通道 C 应急处置跳过）。
-- **跨领域查表与停止条件**：任务跨多个治理领域或缺少某项材料可能改变结论时，按当前待作判断查阅 [dependencies.md](./references/dependencies.md)。项目既有的报表说明、代码、样本、工单或负责人确认能证明同一事实时直接引用，达到本次完成条件即停止。
-- **规则冲突裁决与未命中推导**：依赖表、参考清单与具体 Playbook 存在抽象粒度差异时，依据本次业务目标、实际证据与适用规范裁决，并记录影响结论的差异；需求未命中路由表或信息不足时，结合 [dependencies.md](./references/dependencies.md) 与 [deliverables-checklist.md](./references/deliverables-checklist.md) 按阶段（S0–S3）与相位（P/C/D/O）推导，缺少决定性事实时说明缺口、受影响的结论以及其余部分可否先行。
-
----
-
-## 四、三态验收与核心度量
-
-### 1. 交付状态三态定义
-- **`设计完成（Design Ready）`**：产出方案、口径、规则卡、模型或脚本规格，尚未落地或实测。
-- **`已实施（Implemented）`**：按环境如实分开表述代码已合入、已在测试环境启用或已在生产部署，并写明实际覆盖范围（仅合入代码库不代表生产数据已受保护）。
-- **`经运行验证（Operationally Verified）`**：写明测到的具体行为、验证环境与覆盖范围，通过样本复算、权限/隔离双场景实测、恢复演练或下一周期复测，且下游业务使用者确认可用。
-
-### 2. 自动化检查四态输出
-按 [ddl-review-and-script-spec.md](./templates/ddl-review-and-script-spec.md) 生成的体检脚本必须分开报告：**已验证通过 / 发现缺陷 / 需人工核实 / 未解析或未覆盖**。脚本退出码为 0 仅表示已覆盖的静态结构规则未命中阻断缺陷，不单独证明业务正确、加密落盘或隔离生效。
-
-### 3. 核心度量指标（无实测前统一标 `待测`）
-1. **未解释口径争议数**：统计自 `glossary.md` 或项目既有口径/争议工单原件（写明观察周期与复核人）。
-2. **已记录的数据质量与安全事故数**：按周期与严重级统计自事故复盘记录；对比前后变化时先核对并说明覆盖对象、报告入口与检查规则是否变化（口径变动后按可比范围对照），并结合业务返工、延误或已知漏检等可得证据佐证改善。
-3. **关键资产治理覆盖率**：同时具备「明确责任人 + 已定分级与隐私属性 + 已确认定义/规则」的核心数据集 ÷ 纳入治理核心数据集总数（同时分列三项子覆盖率）。
-4. **业务效果指标（项目自选 1 项）**：如每月跨部门人工对表耗时、关键报表返工次数（业务价值度量维度）。
+1. 区分法定义务（核适用性与法定例外）、推荐/行业标准（报送、招标、贯标按要求无损映射）、治理与工程建议（可协商）。按已授权范围核有效承诺，也查依规执行能否满足用途。改规则写依据、最小有效改动、责任人与验收；调整范围/承诺交有权人。
+2. 按项、用途、有效时间定权威写入与维护人，副本标源与刷新。现状、业务采信及高风险终稿依 [verification-gate.md](./lenses/verification-gate.md) 复核一轮；受限时按 [verification-gate.md](./lenses/verification-gate.md) 反向自检。
+3. 只读 Python：scripts/scan_schema.py 按 [ddl-review-and-script-spec.md](./templates/ddl-review-and-script-spec.md) 分通过、缺陷、人工核实、未解析/未覆盖；scripts/count_register.py 复算台账；scripts/lint_deliverable.py 预检移交与终稿。静态检查只证明其覆盖项。
+4. 设计完成记方案；已实施写合入/测试/生产环境及范围；经运行验证写实际行为、范围、样本复算/权限正反测/恢复演练/下周期复测及下游确认。按 [ledger.md](./templates/ledger.md) 计口径争议、分级事故、资产综合与分项覆盖、自选业务效果；无实测填「待测」。面向业务的采用建议与前提同句。
