@@ -1,6 +1,20 @@
 # Completion
 
-Default `NOT_DONE`. Return `DONE` only with delivered-version proof, no open `FIX_CURRENT` or required decision, durable references for every established out-of-scope problem and an explicit non-proof boundary. For a parent, map every clause to child evidence, close blocking edges and integration seams, verify the combined observable outcome and track deferrals consistent with that outcome.
+A task is complete only when:
+
+- evidence bound to the delivered version proves its task proposition;
+- no `FIX_CURRENT` or required decision remains unresolved;
+- every established out-of-scope problem has a durable reference;
+- the non-proof boundary is explicit.
+
+A parent goal is complete only when:
+
+- completed child evidence covers every remaining clause of the parent proposition;
+- all blocking edges and integration seams are closed;
+- the combined system reaches the promised observable outcome;
+- deferred work is durably tracked and does not contradict the claimed outcome.
+
+Default completion to `NOT_DONE`; change it to `DONE` only from the evidence above.
 
 ## Repair-loop stop
 
@@ -10,4 +24,4 @@ On stop, pause only that problem and its dependent work, record each round's fin
 
 ## Report
 
-Return `DONE` or `NOT_DONE`, versioned evidence, open items and non-proof boundary. For a parent include clause coverage, integration result and durable deferrals.
+For task closeout, return `DONE` or `NOT_DONE`, delivered-version evidence, unresolved items, and the non-proof boundary. For parent closeout, also return clause-to-child evidence coverage, the integration result, and durable deferred work.

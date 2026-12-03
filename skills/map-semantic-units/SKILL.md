@@ -1,25 +1,31 @@
 ---
 name: map-semantic-units
-description: Build or recover a compact or full semantic map for design, implementation, test or review.
+description: Build or restore the shared compact or full work map of a semantic change. Use for design, implementation, testing, or review, and after context compression or handoff.
 ---
 
 # Map Semantic Units
 
+The work map is the one contract design, implementation, testing, and review all verify against. It survives context compression. Cover the affected surface only; stable rules stay with their authoritative owners.
+
 ## Persist and recover
 
-Before dependent implementation, persist one versioned map, including for solo work. Use the location in [review parameters](../../../docs/agents/review.md), otherwise a task-local file linked from the durable task entry. A task card/design can hold the complete contract. Name its maintainer and give every consumer the location and version. After compression, resumption or handoff, reread the map and cited evidence, check its binding and stop only work depending on unrecoverable decisions.
+Persist the map before dependent implementation, even in a single-agent task. Keep one current copy at the work-map location named in the project parameter file [`docs/agents/review.md`](../../../docs/agents/review.md) (otherwise a task-local file pointed to from the task's durable entrypoint), with a named maintainer, and pass its location and version to every consumer. An existing task card or design may carry it only if it holds the complete contract below.
+
+After compression, resumption, or handoff, read the map and its cited evidence before continuing, and check its binding against the current scope. A conversation summary is a locator, not the contract. If a decision cannot be recovered, report the gap and stop only the work that depends on it.
 
 ## Choose the smallest form that holds
 
-Honor the design checkpoint's choice. Otherwise:
+A design checkpoint that already selected a form gets that form. Otherwise:
 
-- No semantic change: explain in one line why behavior, owner, invariant, consumer and proof remain unchanged. No map file.
-- Compact: bounded change inside one existing owner, with owner, lifecycle, authority, state and failure/recovery unchanged.
-- Full: other semantic changes. Escalate for ambiguity, regardless of file count or grade.
+- **No semantic change**: one line saying why behavior, owner, invariant, consumer, and proof are unchanged; no map file.
+- **Compact**: a bounded change inside one existing owner that leaves owner, lifecycle, authority, state, and failure/recovery behavior unchanged.
+- **Full**: every other semantic change.
+
+Escalate only when the smaller form cannot state the contract unambiguously; file count and task grade do not decide.
 
 ## Build the map
 
-Start with the proposition and authoritative evidence. Split objects only at differences in identity, owner, lifecycle, invariant, authority or failure/recovery. Trace declared capabilities to real consumers. Record accepted decisions as made, rejected alternatives only for a still-relevant reason, provenance only when validity depends on it, and edges that affect success, failure, recovery or retirement.
+Start from the task proposition and authoritative evidence. Reuse formal owners; never invent an owner, authority, consumer, or future capability. Split units only where identity, owner, lifecycle, invariant, authority, or failure/recovery behavior differs.
 
 ### Compact map
 
@@ -64,12 +70,19 @@ Non-proof boundary:
 - <explicitly unproved or deferred surface>
 ```
 
+Record decisions when made; keep a rejected alternative only when its reason stops the same mistake from reopening. The map is a contract, not a transcript or implementation plan. Add provenance only when trust or validity depends on origin, and a critical edge only when it changes how the proposition succeeds, fails, recovers, or retires. A declared runtime capability must terminate at a real consumer.
+
 ## Challenge only when disputed
 
-The maintainer checks current evidence before implementation. Seek a clean-context challenge only for unclear authority, an irreversible boundary, contradictory evidence or a disputed map. Return `MAP-OK` or one `MAP-CHALLENGE` naming disputed object/edge, claim, evidence, impact and smallest correction. Resolve in this map, with at most one targeted recheck. For unresolved authority, return the project decision package and stop dependent work.
+The maintainer checks the map against current evidence before implementation. Use a separate clean-context challenge only when authority is unclear, an irreversible boundary is involved, evidence contradicts the map, or the map itself is the disputed claim.
+
+A challenger returns `MAP-OK` or one bounded `MAP-CHALLENGE`: disputed object or edge, claim, evidence, impact, smallest correction. Resolve it in the same map with at most one targeted recheck; unresolved authority returns the project decision package and stops dependent work.
 
 ## Consume the same contract
 
-Design from the map, fix the owner/root cause, and test the oracle at the lowest direct seam. Each additional layer needs a distinct reachable risk. Review actual writers, consumers and omissions independently. Report proven risks immediately and challenge an incorrect map.
+- **Design** derives the approach from the map.
+- **Implementation** fixes the owner/root cause, not a list of review comments.
+- **Testing** proves the stated oracle at the lowest direct seam; a second layer needs a distinct reachable risk.
+- **Review** checks the proposition independently against actual writers and consumers, including omissions outside the map; shared input is not agreement. Report proven risks immediately and `MAP-CHALLENGE` when the contract itself is wrong.
 
-Update the same map before dependent work or handoff when any decision, proposition, owner, object, invariant, edge, proof or non-proof boundary changes. For version-only movement, inspect the delta before refreshing `Bound to`.
+Update the same map before dependent work or handoff whenever a decision, proposition, owner, object, invariant, edge, proof, or non-proof boundary changes. When only the version moves, inspect the delta and refresh `Bound to` if the contract still holds.

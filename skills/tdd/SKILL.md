@@ -1,24 +1,32 @@
 ---
 name: tdd
-description: Implement test-first or select test design, verification execution, evidence reuse and stop rules.
+description: "Use for test-first implementation, or when a caller requests test-design, verification-execution, or verification-stop guidance."
 ---
 
 # Test-Driven Development
 
-Read [testing parameters](../../../docs/agents/testing.md) for mandatory coverage, environment, data, resource, first-run, rerun, reuse and seam-agreement policies. Use the [domain glossary and decisions](../../../docs/agents/domain.md) (default root CONTEXT.md). The project owns acceptance and delivery approval.
+Use the current project's acceptance criteria, testing policy, vocabulary and runtime configuration as inputs. This package owns reusable methods; the project owns required coverage, environments and delivery approval.
 
-## test-design
+Before starting, read the project parameter file [`docs/agents/testing.md`](../../../docs/agents/testing.md). It should provide:
 
-For test or proof changes, read [test-design.md](references/test-design.md). Consult [tests.md](references/tests.md) for assertion shape and [mocking.md](references/mocking.md) for collaborator isolation.
+- the testing policy and mandatory evidence;
+- the test-data, environment and shared-resource policy;
+- first-run preparation, rerun and evidence-reuse rules;
+- when a seam under test counts as agreed.
 
-## verification-execution
+Missing items use this skill's defaults. When exploring the codebase, read the project glossary named in [`docs/agents/domain.md`](../../../docs/agents/domain.md) (default: a root CONTEXT.md, if it exists) so test names and interface vocabulary match the project's domain language, and respect the decision records in the area you're touching.
 
-To run checks or reuse evidence, read [verification-execution.md](references/verification-execution.md).
+## Select the current action
 
-## verification-stop
+- **Design or change tests**: read [test-design.md](references/test-design.md). This branch does not require test-first implementation.
+- **Run checks or reuse evidence**: read [verification-execution.md](references/verification-execution.md).
+- **Add a proof layer, test support, fault injection or verification-tool tests**: read [verification-stop.md](references/verification-stop.md) and return the boundary decision.
+- **Test-first implementation**: read both [test-design.md](references/test-design.md) and [verification-execution.md](references/verification-execution.md), then follow the loop below. Both are required for the complete TDD workflow; they are separate references so other actions can reuse either method independently.
 
-Before adding a proof layer, test support, fault injection or tests for verification tools, read [verification-stop.md](references/verification-stop.md) and return the boundary decision.
+For standalone actions, read the corresponding references without starting the red → green loop. Use [tests.md](references/tests.md) for test-shape examples and [mocking.md](references/mocking.md) for collaborator-isolation examples when those choices are unclear.
 
 ## Red → green loop
 
-For test-first implementation use both [test design](references/test-design.md) and [verification execution](references/verification-execution.md). Work one observable behavior at a time. Run one test red on the missing behavior, correct setup failures separately, then make the smallest change to pass. Refactor after green and rerun affected tests before the next slice. Standalone reference requests finish within their selected branch.
+- Write one test for an observable behavior and run it. Confirm it fails because the behavior is missing or defective, not because the environment is broken.
+- Implement the smallest change that makes that test pass. Work one behavior at a time rather than writing a batch of tests for an imagined implementation.
+- Refactor after green when needed, preserve behavior, and rerun affected tests before taking the next slice.
