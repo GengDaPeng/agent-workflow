@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Classify, verify, and route Issue tracker items; gather missing information and write an agent brief only when the accepted item lacks durable execution context.
+description: Classify, verify, and route issues and external PRs, gather missing facts, and add a brief when accepted work lacks durable execution context.
 disable-model-invocation: true
 ---
 
@@ -15,8 +15,6 @@ Classify, verify, and route tracker items through the roles below. Before starti
 - where an open direction or decision goes once the user picks a forum.
 
 Missing items use these defaults: the role names are the labels; an external PR is one whose author lacks write access to the repository; the identity line is `评论者：<模型ID>`; a complete accepted item, or its agent brief, is the execution contract; open directions return to the user. Resolve a bare `#42` through the tracker configuration.
-
-Every comment the agent posts during triage starts with the configured identity line.
 
 ## Reference docs
 
@@ -38,18 +36,13 @@ Five **state** roles:
 - `ready-for-human` — needs human implementation
 - `wontfix` — will not be actioned
 
-For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge.
+For a PR, `ready-for-agent` means the next agent can tell what remains to do on the existing diff. Use the durable handoff already on the PR as its brief, adding one only if that context is missing. `ready-for-human` means the PR is ready for a human to merge.
 
 Work with one category role and one state role, then apply the repository's configured labels. Conflicting states return to the user for selection. `needs-info` returns to `needs-triage` when the reporter supplies the requested facts.
 
 ## Invocation
 
-The user describes the desired triage action in natural language. Examples:
-
-- "Show me anything that needs my attention"
-- "Let's look at #42" (issue or PR)
-- "Move #42 to ready-for-agent"
-- "What's ready for agents to pick up?"
+Users can ask what needs attention, inspect an issue or PR by number, name a target state, or ask which items are ready for an agent.
 
 ## Show what needs attention
 
@@ -59,7 +52,7 @@ Query the issue tracker and present three buckets, oldest first:
 2. **`needs-triage`** — evaluation in progress.
 3. **`needs-info` with reporter activity since the last triage notes** — needs re-evaluation.
 
-When PRs are in scope, include external PRs in these buckets and tag each line `[PR]` or `[issue]`. Discovery surfaces only *external* PRs (the tracker config defines who counts as external) — a collaborator's in-flight PR is not triage work. Naming a PR skips discovery; it does not override the tracker config's external/internal boundary.
+When PRs are in scope, include only external PRs in discovery and tag each line `[PR]` or `[issue]`. Naming a PR skips discovery but still respects the tracker’s external/internal boundary.
 
 Show counts and a one-line summary per item. Let the user pick.
 
@@ -69,11 +62,11 @@ Show counts and a one-line summary per item. Let the user pick.
 
 2. **Recommend.** Give the user the category and state recommendation, reasoning, and relevant codebase facts, including whether the behavior already exists. Wait for direction.
 
-3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims — check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
+3. **Verify the claim.** Before grilling, reproduce a bug from the reporter’s steps. For a PR, check out the diff and run the tests or commands that exercise its claim. Report whether it was confirmed (with the code path), failed verification, or lacks the detail needed to verify it (`needs-info`).
 
 4. **Grill (if needed).** If the request needs fleshing out, call the Skill tool twice, for `grilling` and `domain-modeling`, and grill it into shape a round of questions at a time, sharpening domain terms and updating the glossary and decision records inline as decisions land.
 
-5. **Confirm mutations.** Obtain explicit user confirmation for the exact label, comment, close, or `.out-of-scope/` writes, then apply the selected outcome through the tracker configuration.
+5. **Confirm mutations.** Obtain explicit user confirmation for the exact label, comment, close, or `.out-of-scope/` writes.
 
 6. **Apply the outcome** through the tracker config:
    - **Direction or decision still open** — return it to the user; move it to the forum the tracker configuration names only after the user chooses that forum.

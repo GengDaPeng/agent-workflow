@@ -1,14 +1,14 @@
 ---
 name: github-discussion
 disable-model-invocation: true
-description: 创建、回复、修订、阶段收敛或关闭 GitHub Discussion 时使用。
+description: 创建、回复、修订、阶段收敛或关闭 GitHub Discussion。
 ---
 
 # GitHub Discussion
 
 Discussion 承载还没形成确定工作命题的想法、分歧和待裁决问题；目标与关闭条件已明确的，即使暂不执行也建 Issue。仓库、分类、权限和授权按项目规则。
 
-主判据：**任何人只读正文顶部的路由和它指向的那一条评论，就能拿到当前完整的基线或结论。**
+**读者只看正文顶部的链接和它指向的一条评论，就能获得完整的当前基线或结论。**
 
 ## 正文与方案
 
@@ -41,7 +41,7 @@ Discussion 承载还没形成确定工作命题的想法、分歧和待裁决问
 
 ## 结论与关闭
 
-结论评论自足地写全已收敛的结论、确定裁决、不处理项、仍未确定项和实际落点；读它不需要回看历史评论。支持答案的分类对它 `Mark as answer`。正文顶部只留路由：
+结论评论写全已收敛的结论、确定裁决、不处理项、仍未确定项和实际落点。支持答案的分类对它 `Mark as answer`。正文顶部只留路由：
 
 ```md
 > 结论：<结论永久链接>
@@ -73,7 +73,7 @@ gh api graphql --paginate \
   -f query='query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo){discussion(number:$number){id category{isAnswerable} comments(first:100,after:$endCursor){nodes{id databaseId url} pageInfo{hasNextPage endCursor}}}}}'
 ```
 
-`Mark as answer` 只用于支持答案的分类；它使用 comment node ID，关闭使用 discussion node ID，不能以 `databaseId` 代替：
+标记答案用 comment node ID，关闭用 discussion node ID，两者都不能用 `databaseId` 代替：
 
 ```bash
 gh api graphql -F id=COMMENT_NODE_ID \

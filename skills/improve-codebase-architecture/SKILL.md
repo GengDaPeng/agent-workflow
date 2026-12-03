@@ -1,6 +1,6 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+description: Find deepening opportunities in a codebase, compare them in a visual HTML report, and explore the chosen candidate through grilling.
 disable-model-invocation: true
 ---
 
@@ -8,23 +8,23 @@ disable-model-invocation: true
 
 Surface architectural friction and propose **deepening opportunities** — refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
-This command is *informed* by the project's domain model and built on a shared design vocabulary:
+Use two vocabularies in the review:
 
-- Call the Skill tool: `codebase-design` for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion — don't drift into "component," "service," "API," or "boundary."
+- Call the Skill tool: `codebase-design`. Use its terms exactly and apply its deletion test, interface-as-test-surface principle and adapter test when judging a seam.
 - The project glossary gives names to good seams; the decision records identify conclusions this command should not re-litigate. Both locations come from the project parameter file [`docs/agents/domain.md`](../../../docs/agents/domain.md); without it, the defaults are a root CONTEXT.md and ADRs in `docs/adr/`.
 
 ## Process
 
 ### 1. Explore
 
-**Scope before you scan — YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
+**Scope before you scan.** Deepening pays off when the module changes again, so give recently active areas more weight.
 
 - If the user named a direction — a module, a subsystem, a pain point — take it, and skip the inference below.
 - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots — the files and areas that keep coming up — and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
 Read the project glossary and the decision records in the area you're touching first.
 
-Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics — explore organically and note where you experience friction:
+Have a sub-agent with a fresh context explore the codebase and describe where understanding or changing it becomes difficult:
 
 - Where does understanding one concept require bouncing between many small modules?
 - Where are modules **shallow** — interface nearly as complex as the implementation?
@@ -32,13 +32,13 @@ Then spawn a sub-agent with a fresh context window to walk the codebase. Don't f
 - Where do tightly-coupled modules leak across their seams?
 - Which parts of the codebase are untested, or hard to test through their current interface?
 
-Apply the **deletion test** to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
+Apply the **deletion test** to a suspected wrapper. If removing it eliminates complexity, it is a candidate for removal. If each caller would have to reconstruct the same behavior, the module is already doing useful work.
 
 ### 2. Present candidates as an HTML report
 
 Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Windows), and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user — `xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows — and tell them the absolute path.
 
-The report uses **Tailwind via CDN** for layout and styling, and **Mermaid via CDN** for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals — use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
+Use Tailwind via CDN for layout and Mermaid via CDN for call graphs, dependencies and sequences. For mass diagrams, cross-sections or collapse animations, use CSS/SVG. Show each candidate before and after.
 
 For each candidate, render a card with:
 

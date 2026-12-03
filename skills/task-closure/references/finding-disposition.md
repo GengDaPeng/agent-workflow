@@ -2,9 +2,7 @@
 
 ## Root-cause minimum
 
-The minimum correct fix closes the root cause everywhere it remains active inside the task proposition and affected subgraph. It is not the fewest changed lines or files.
-
-Use the affected subgraph to determine where to investigate and prove behavior. Modify only the nodes needed to make the current task proposition true. A location being relevant to review does not automatically place its behavior inside the current modification scope.
+A minimum fix closes the root cause wherever it still falsifies the task proposition. Use the affected subgraph to guide investigation and verification, then change only the nodes needed for that outcome. A review may legitimately examine more locations than the fix changes.
 
 When a same-root location would still falsify the current acceptance criteria or invariant, include it in the current fix. When a valid problem forms an independent proposition, owner, authority, lifecycle, or consumer and the current proposition can still be proved honestly without changing it, persist it as follow-up work instead of expanding the task.
 

@@ -1,6 +1,6 @@
 # 库表建模评审单与自动化体检脚本规格（Schema Review & Script Spec）
 
-> **用途与唯一真相源声明**：本文件定义 Hoberman 10 项模型计分卡、人工评审与自动化扫描共用的 `RULE-01`–`RULE-10` 统一判据，以及体检脚本的四态输出格式。`playbooks/02-modeling-schema.md` 与 `references/dependencies.md` 涉及表结构规则判定时统一以本表为准。
+> 人工评审与自动扫描共用本表的 `RULE-01`–`RULE-10`；`playbooks/02-modeling-schema.md` 与 `references/dependencies.md` 均以此为准。Hoberman 10 项模型计分卡见第一节，体检脚本的四态输出格式见第三节。
 
 ---
 

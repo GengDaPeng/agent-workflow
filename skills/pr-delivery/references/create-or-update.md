@@ -2,7 +2,7 @@
 
 1. **固定输入。** 核对 Context 来源、worktree、分支、HEAD、dirty 状态和已有验证；`<主线>...HEAD` 只含本任务改动。混有非任务改动、分支归属不明或授权不清时停止。B级要直接建 Ready PR 时，先调用 Skill 工具：`task-closure`，读其 `completion` reference，current head 为 `DONE` 才继续。
 2. **查已有 PR。** `gh pr list --head <分支> --state all --json number,state,isDraft,url`。有 open PR 就更新它；只有 closed / merged 的，不复用旧任务分支。`gh` 读取失败不等于“没有 PR”。
-3. **写正文。** 按仓库模板和 [pr-body](pr-body.md) 在一个临时文件里写完整正文，之后只改这一份。
+3. **写正文。** 按仓库模板和 [pr-body](pr-body.md) 写完整正文，后续校验与发布都用同一份临时文件。
 4. **预检。**
    - 只改标题、正文、版本引用或验证说明，代码与测试输入未变：只跑仅交付信息校验。
    - 有真实输入变化：先复用已有证据，只补缺口；已有验证版本时只查其后的变化。

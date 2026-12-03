@@ -1,6 +1,6 @@
 # 项目数据治理档案（Profile）
 
-> 通道 B（持续治理建设）仅缺跨记录索引时先补 `ledger.md`，另有项目语境须集中维护时再于 `docs/data-governance/profile.md` 建档（只读咨询与紧急应急通道不创建本文件）。
+> 仅在通道 B（持续治理建设）确需集中维护项目语境时建立 `docs/data-governance/profile.md`。只缺跨记录索引时用 `ledger.md`。
 > 项目已有受控文档、词典、工单、迁移脚本或审计日志能直接回答范围、责任与验证结果时可在原处交付，或在 `existing_artifacts` 中登记路径指针。
 
 ```yaml

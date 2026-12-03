@@ -23,4 +23,4 @@ gh pr checks <n> --watch --interval 30 --fail-fast > <日志文件> 2>&1
 | 任务卡或分级错误 | 停止，交任务卡负责方 |
 | `gh` 认证、网络或权限 | `git-workflow` 的“证据与 CI” |
 
-只有目标门禁对 current head 通过，才算该阻断解除；不用另一条较弱的命令代替。
+目标门禁在 current head 通过才算解除阻断。

@@ -1,9 +1,6 @@
 # Out-of-Scope Knowledge Base
 
-The `.out-of-scope/` directory in a repo stores persistent records of rejected feature requests. It serves two purposes:
-
-1. **Institutional memory** — why a feature was rejected, so the reasoning isn't lost when the issue is closed
-2. **Deduplication** — when a new issue comes in that matches a prior rejection, the skill can surface the previous decision instead of re-litigating it
+Keep the reason for a rejected feature in `.out-of-scope/` so a later reporter can find the decision after the issue closes. Grouping requests by concept also lets triage recognize the same proposal under a different name.
 
 The tracker configuration defines the authorization, deferral and close semantics around these records.
 
@@ -20,64 +17,33 @@ One file per **concept**, not per issue. Multiple issues requesting the same thi
 
 ## File format
 
-The file should be written in a relaxed, readable style — more like a short design document than a database entry. Use paragraphs, code samples, and examples to make the reasoning clear and useful to someone encountering it for the first time.
+Write for someone encountering the decision for the first time. Include a short example or code excerpt when it explains a constraint.
 
-````markdown
-# Dark Mode
+```markdown
+# <Concept name>
 
-This project does not support dark mode or user-facing theming.
+<The decision and the work it covers.>
 
 ## Why this is out of scope
 
-The rendering pipeline assumes a single color palette defined in
-`ThemeConfig`. Supporting multiple themes would require:
-
-- A theme context provider wrapping the entire component tree
-- Per-component theme-aware style resolution
-- A persistence layer for user theme preferences
-
-This is a significant architectural change that doesn't align with the
-project's focus on content authoring. Theming is a concern for downstream
-consumers who embed or redistribute the output.
-
-```ts
-// The current ThemeConfig interface is not designed for runtime switching:
-interface ThemeConfig {
-  colors: ColorPalette; // single palette, resolved at build time
-  fonts: FontStack;
-}
-```
+<The lasting scope, technical constraint or trade-off that led to the decision.>
 
 ## Prior requests
 
-- #42 — "Add dark mode support"
-- #87 — "Night theme for accessibility"
-- #134 — "Dark theme option"
-````
+- #<issue number> — <request title>
+```
 
 ### Naming the file
 
-Use a short, descriptive kebab-case concept name, such as **dark-mode**, **plugin-system**, or **graphql-api**, with the Markdown extension. The name should be recognizable enough that someone browsing the directory understands what was rejected without opening the file.
+Use a recognizable kebab-case concept name and the Markdown extension, for example `dark-mode.md`.
 
 ### Writing the reason
 
-The reason should be substantive — not "we don't want this" but why. Good reasons reference:
-
-- Project scope or philosophy ("This project focuses on X; theming is a downstream concern")
-- Technical constraints ("Supporting this would require Y, which conflicts with our Z architecture")
-- Strategic decisions ("We chose to use A instead of B because...")
-
-The reason should be durable. Avoid referencing temporary circumstances ("we're too busy right now") — those aren't real rejections, they're deferrals.
+Give a lasting reason grounded in project scope, a technical constraint or a strategic choice. “Embedding applications own the theme” explains who should act on a request for dark mode. “We don’t want it” gives a future reader nothing to apply, and “we’re busy this month” is a deferral.
 
 ## When to check `.out-of-scope/`
 
-During triage (Step 1: Gather context), read all files in `.out-of-scope/`. When evaluating a new issue:
-
-- Check if the request matches an existing out-of-scope concept
-- Matching is by concept similarity, not keyword — "night theme" matches the **dark-mode** entry
-- If there's a match, surface it to the user: "This is similar to the **dark-mode** entry in `.out-of-scope/` — we rejected this before because [reason]. Do you still feel the same way?"
-
-The user may:
+During initial triage, read all `.out-of-scope/` entries and match by concept. A request for a “night theme” may match **dark-mode**. Show the earlier reason and ask whether it still applies. The user may:
 
 - **Confirm** — the new issue gets added to the existing file's "Prior requests" list, then closed
 - **Reconsider** — the out-of-scope file gets deleted or updated, and the issue proceeds through normal triage
@@ -87,21 +53,10 @@ The user may:
 
 Write a record after the user explicitly confirms rejection of an **enhancement** and its close action. Rejected enhancement PRs use the same record, so the same request doesn't return as fresh code.
 
-Do **not** write here when something is closed as `wontfix` because it's **already implemented**. That's a built feature, not a rejected one; recording it would poison the dedup checks with false rejections. Instead, the closing comment points to where the feature already lives.
+If the feature already exists, point to its implementation in the closing comment. Calling it a rejection would mislead future triage.
 
-The flow:
-
-1. User decides a feature request is out of scope and confirms the record
-2. Check if a matching `.out-of-scope/` file already exists
-3. If yes: append the new issue to the "Prior requests" list
-4. If no: create a new file with the concept name, decision, reason, and first prior request
-5. Post a comment on the issue explaining the decision and mentioning the `.out-of-scope/` file
-6. Close the issue using the configured rejection semantics
+Find the matching concept record and append the request, or create a record with the decision, reason and first request. Explain the decision in the issue comment, point to the record, then close under the configured rejection semantics.
 
 ## Updating or removing out-of-scope files
 
-If the user changes their mind about a previously rejected concept, update or remove the record only after explicit confirmation:
-
-- Delete the `.out-of-scope/` file
-- The skill does not need to reopen old issues — they're historical records
-- The new issue that triggered the reconsideration proceeds through normal triage
+After explicit confirmation, update or remove a reconsidered record and take the new issue through normal triage. Old issues can stay closed as historical records.

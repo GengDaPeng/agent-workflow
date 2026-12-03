@@ -14,7 +14,7 @@ A parent goal is complete only when:
 - the combined system reaches the promised observable outcome;
 - deferred work is durably tracked and does not contradict the claimed outcome.
 
-Default completion to `NOT_DONE`; change it to `DONE` only from the evidence above.
+Start at `NOT_DONE`. Report `DONE` only when the applicable evidence above is complete.
 
 ## Repair-loop stop
 

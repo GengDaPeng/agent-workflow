@@ -1,6 +1,6 @@
 # 数据变更日志（Change Log）与事故应急复盘模板
 
-> 存放路径：项目已有受控 Git PR、Migration 或变更单能让使用者查到 5W、审批与回滚证据时直接原处交付，缺少跨变更查找能力时再建最小索引 `docs/data-governance/change-log.md`（多文件分层时归入 `operations/change-log.md`）；事故复盘存放于 `docs/data-governance/postmortem-YYYYMMDD.md`（多文件分层时归入 `operations/postmortem-YYYYMMDD.md`）。
+> 已有受控 Git PR、Migration 或变更单可查 5W、审批与回滚证据时，在原处交付。跨变更查找困难时才建 `docs/data-governance/change-log.md`。事故复盘存入 `docs/data-governance/postmortem-YYYYMMDD.md`。分层时，两者分别归入 `operations/change-log.md` 和 `operations/postmortem-YYYYMMDD.md`。
 
 ---
 

@@ -1,11 +1,11 @@
 ---
 name: map-semantic-units
-description: Build or restore the shared compact or full work map of a semantic change. Use for design, implementation, testing, or review, and after context compression or handoff.
+description: Build a compact or full semantic change map for design, implementation, testing, or review, or recover it after compression, resumption, or handoff.
 ---
 
 # Map Semantic Units
 
-The work map is the one contract design, implementation, testing, and review all verify against. It survives context compression. Cover the affected surface only; stable rules stay with their authoritative owners.
+Design, implementation, testing and review use one work map as their contract. It covers the affected surface. Stable rules stay with their authoritative owners.
 
 ## Persist and recover
 
@@ -15,7 +15,7 @@ After compression, resumption, or handoff, read the map and its cited evidence b
 
 ## Choose the smallest form that holds
 
-A design checkpoint that already selected a form gets that form. Otherwise:
+Use the form selected at the design checkpoint. If none was selected:
 
 - **No semantic change**: one line saying why behavior, owner, invariant, consumer, and proof are unchanged; no map file.
 - **Compact**: a bounded change inside one existing owner that leaves owner, lifecycle, authority, state, and failure/recovery behavior unchanged.

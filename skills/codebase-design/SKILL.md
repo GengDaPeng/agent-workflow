@@ -1,21 +1,21 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: Design or improve module interfaces, find deepening opportunities, place seams, improve testability or AI navigability, or supply deep-module vocabulary to another skill.
 ---
 
 # Codebase Design
 
-Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
+Design **deep modules** that put substantial behaviour behind a small, testable interface. Callers gain leverage and maintainers can make and verify changes in one place.
 
 ## Glossary
 
-Use these terms exactly — don't substitute "component," "service," "API," or "boundary." Consistent language is the whole point.
+Use the following terms consistently when discussing a design.
 
 **Module** — anything with an interface and an implementation. Deliberately scale-agnostic: a function, class, package, or tier-spanning slice. *Avoid*: unit, component, service.
 
 **Interface** — everything a caller must know to use the module correctly: the type signature, but also invariants, ordering constraints, error modes, required configuration, and performance characteristics. *Avoid*: API, signature (too narrow — they refer only to the type-level surface).
 
-**Implementation** — what's inside a module, its body of code. Distinct from **Adapter**: a thing can be a small adapter with a large implementation (a Postgres repo) or a large adapter with a small implementation (an in-memory fake). Reach for "adapter" when the seam is the topic; "implementation" otherwise.
+**Implementation** — the code inside a module. A Postgres repository and an in-memory fake can fill the same adapter role with very different amounts of code. Use **adapter** when discussing what plugs into a seam and **implementation** when discussing how it works.
 
 **Depth** — leverage at the interface: the amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. A module is **deep** when a large amount of behaviour sits behind a small interface, **shallow** when the interface is nearly as complex as the implementation.
 
@@ -25,11 +25,11 @@ Use these terms exactly — don't substitute "component," "service," "API," or "
 
 **Leverage** — what callers get from depth: more capability per unit of interface they learn. One implementation pays back across N call sites and M tests.
 
-**Locality** — what maintainers get from depth: change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.
+**Locality** — what maintainers get from depth. Knowledge, changes, bugs, and verification concentrate in one place, so a fix there reaches every caller.
 
 ## Deep vs shallow
 
-**Deep module** = small interface + lots of implementation:
+With a **deep module**, the caller learns a small interface and the module handles the complexity behind it:
 
 ```
 ┌─────────────────────┐
@@ -41,7 +41,7 @@ Use these terms exactly — don't substitute "component," "service," "API," or "
 └─────────────────────┘
 ```
 
-**Shallow module** = large interface + little implementation (avoid):
+With a **shallow module**, the caller still has to understand nearly every step:
 
 ```
 ┌─────────────────────────────────┐
@@ -51,11 +51,7 @@ Use these terms exactly — don't substitute "component," "service," "API," or "
 └─────────────────────────────────┘
 ```
 
-When designing an interface, ask:
-
-- Can I reduce the number of methods?
-- Can I simplify the parameters?
-- Can I hide more complexity inside?
+Consider `reserve(item, quantity)`. If the module handles stock checks and conflicting reservations, every caller gets that behaviour through one operation. If each caller still has to check stock, acquire a lock and release it on failure, a short signature hides very little. Ask which methods, parameters or ordering rules the module could take off the caller’s hands.
 
 ## Principles
 
@@ -65,8 +61,6 @@ When designing an interface, ask:
 - **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
 
 ## Designing for testability
-
-Good interfaces make testing natural:
 
 1. **Accept dependencies, don't create them.**
 
@@ -92,15 +86,11 @@ Good interfaces make testing natural:
    }
    ```
 
-3. **Small surface area.** Fewer methods = fewer tests needed. Fewer params = simpler test setup.
+3. **Keep the surface small.** Fewer entry points leave fewer distinct operations to test. Simpler parameters reduce setup.
 
 ## Relationships
 
-- A **Module** has exactly one **Interface** (the surface it presents to callers and tests).
-- **Depth** is a property of a **Module**, measured against its **Interface**.
-- A **Seam** is where a **Module**'s **Interface** lives.
-- An **Adapter** sits at a **Seam** and satisfies the **Interface**.
-- **Depth** produces **Leverage** for callers and **Locality** for maintainers.
+A **Module** presents one **Interface** to callers and tests. An **Adapter** satisfies that interface at a **Seam**. Measure **Depth** by the **Leverage** the interface gives callers and look for its effect on **Locality** when a maintainer changes the behaviour.
 
 ## Rejected framings
 

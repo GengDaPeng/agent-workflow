@@ -1,7 +1,7 @@
 # A级 / S级 Ready
 
 1. 调用 Skill 工具：`task-closure`，读其 `completion` reference；current head 为 `DONE` 才继续。
-2. 读本 PR 的全部 issue comments 和未解决 review thread，逐项确认已修复、驳回、裁决或转出。任一项仍活动或无法确认时停止。多人审查时，别人的 MUST 同样要闭环。
+2. 读本 PR 的全部 issue comments 和未解决 review thread，逐项确认已修复、驳回、裁决或转出，包括其他审查者的 MUST。任一项仍活动或无法确认时停止。
 3. 选一条已通过、仍适用于 current head 的复核，按 `pr-review` 的“分级与复核”判断能否继承；不能继承的，交独立上下文调用 Skill 工具：`pr-review` 复核受影响面。
 4. PR 仍是 Draft 时，记下本地 HEAD，跑参数文件的 Ready 预检（允许 Draft 的那条）。失败就保持 Draft，按 [ci-delivery-fix](ci-delivery-fix.md) 处理。
 5. `gh pr ready <n>`，再 `gh pr view <n> --json isDraft,headRefOid` 回读：非 Draft 且 head 与预检时相同，才报告已转 Ready。转换后不紧接着重跑整套门禁。

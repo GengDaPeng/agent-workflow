@@ -1,11 +1,11 @@
 ---
 name: git-workflow
-description: 多代理用 Git 与 GitHub（Issue、PR、Discussion）协作时的共同约定：建工作区与分支、提交、开 PR、取证与 CI、审查闭环、转 Ready、合并、回收与破坏性操作。
+description: 多代理通过 Git 与 GitHub（Issue、PR、Discussion）协作时，用于建工作区与分支、提交、开 PR、取证与 CI、审查闭环、转 Ready、合并、回收及破坏性操作。
 ---
 
 # Git 协作约定
 
-本文只写多代理协作中磨合出的共同约定，Git 与 `gh` 的常规用法不再赘述。开始前读取项目参数文件 [`docs/agents/git.md`](../../../docs/agents/git.md)，项目授权与分级以它指向的规则为准。参数文件应提供：
+开始前读取项目参数文件 [`docs/agents/git.md`](../../../docs/agents/git.md)。项目授权与分级以它指向的规则为准。参数文件应提供：
 
 - 主线 ref 与 Git 写入包装器；
 - 提交前、PR 预检、仅交付信息校验、Ready、合并前的命令；
@@ -40,7 +40,7 @@ description: 多代理用 Git 与 GitHub（Issue、PR、Discussion）协作时�
 
 ## 证据与 CI
 
-先用已有证据，只为真实缺口补跑。push、改正文、切换状态都不是重跑的理由。证据怎么判、CI 怎么请求，按参数文件。
+按参数文件判定已有证据和 CI 请求，只为真实缺口补跑。单纯 push、改正文或切换状态都不触发重跑。
 
 `gh` 失败时保留命令和原文，分清网络、凭据读取、token 和仓库权限。代理环境读不到凭据，不等于用户本机没登录：按工具权限规则重试 `gh auth status` 和原命令；仍失败就报告“当前代理环境无法读取凭据或连接 GitHub”、原文和被阻断的动作。
 

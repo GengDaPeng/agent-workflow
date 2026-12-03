@@ -2,7 +2,7 @@
 
 本方法审查 Skill、`AGENTS.md`、`CLAUDE.md`、代理指针和 reference 是否能稳定触发并完成预期过程。它不审查业务语义、代码工程质量或 Git / PR 状态。
 
-先固定被审对象、版本或 working-tree diff，以及它声称要产生的执行行为。作者说明只是待核主张；没有 PR 不影响审查。
+先固定被审对象、版本或 working-tree diff，以及它声称要产生的行为。作者说明作为待核主张。
 
 被审改动新增、迁移或升格 agent harness 的规则、共享合同、脚本、Hook、checker 或 gate 时，先读取 [`harness-placement.md`](harness-placement.md)，核对其 owner 与形态是否成立。
 

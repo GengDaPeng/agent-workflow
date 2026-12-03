@@ -1,6 +1,6 @@
 # HTML Report Format
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two — don't lean on Mermaid for everything, it'll start to look generic.
+Write one HTML file in the OS temp directory. Load Tailwind and Mermaid from CDNs. Use Mermaid for relationships and inline SVG or HTML for comparisons such as cross-sections.
 
 ## Scaffold
 
@@ -52,11 +52,11 @@ Each candidate is one `<article>`:
 - **Wins** — bullets, ≤6 words each. e.g. "Tests hit one interface", "Pricing logic stops leaking", "Delete 4 shallow wrappers".
 - **Decision callout** (if applicable) — one line in an amber-tinted box naming the decision record.
 
-No paragraphs of explanation. If the diagram needs a paragraph to be understood, redraw the diagram.
+If the before/after comparison requires a paragraph to decipher, redraw it.
 
 ## Diagram patterns
 
-Pick the pattern that fits the candidate. Mix them. Don't make every diagram look the same — variety is part of the point.
+Choose the pattern that makes each candidate’s change visible.
 
 ### Mermaid graph (the workhorse for dependencies / call flow)
 
@@ -101,11 +101,11 @@ Before: a tree of function calls rendered as nested boxes. After: the same tree 
 
 ## Top recommendation section
 
-One larger card. Candidate name, one sentence on why, anchor link to its card. That's it.
+Use one larger card with the candidate name, one sentence explaining the choice, and a link to its card.
 
 ## Tone
 
-Plain English, concise — but the architectural nouns and verbs come straight from `codebase-design`. Concision is not an excuse to drift.
+Use plain English and the architectural terms from `codebase-design`.
 
 **Use exactly:** module, interface, implementation, depth, deep, shallow, seam, adapter, leverage, locality.
 
@@ -120,4 +120,4 @@ Plain English, concise — but the architectural nouns and verbs come straight f
 
 **Wins bullets** name the gain in glossary terms: *"locality: bugs concentrate in one module"*, *"leverage: one interface, N call sites"*, *"interface shrinks; implementation absorbs the wrappers"*. Don't write *"easier to maintain"* or *"cleaner code"* — those terms aren't in the glossary and don't earn their place.
 
-No hedging, no throat-clearing, no "it's worth noting that…". If a sentence could be a bullet, make it a bullet. If a bullet could be cut, cut it. If a term isn't in the `codebase-design` glossary, reach for one that is before inventing a new one.
+Cut hedges and introductions that do not help readers judge the candidate.

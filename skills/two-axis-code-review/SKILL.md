@@ -1,6 +1,6 @@
 ---
 name: two-axis-code-review
-description: Review a fixed commit, branch, tag, merge-base, or active implementation range along Standards and Spec axes. 适用于两轴审查、双轴审查，以及按规范与需求两条线审查。
+description: Review a change range from a fixed commit, branch, tag, or merge-base, or from an active implementation session, against repository standards and the originating spec.
 ---
 
 Two-axis review of a change range supplied directly or fixed by an upstream PR reviewer:
@@ -8,7 +8,7 @@ Two-axis review of a change range supplied directly or fixed by an upstream PR r
 - **Standards** — does the code conform to this repo's documented coding standards?
 - **Spec** — does the code faithfully implement the originating issue / spec?
 
-Both axes run as parallel sub-agents, and Standards and Spec groups stay separate from one another until aggregation. Each axis may use one or several sub-agents; there is no fixed total or one-agent-per-axis limit.
+Dispatch Standards and Spec as separate parallel groups. Each axis can use as many sub-agents as its scope warrants. Keep their findings separate until aggregation.
 
 Before starting, read the project parameter files [`docs/agents/issue-tracker.md`](../../../docs/agents/issue-tracker.md) and [`docs/agents/review.md`](../../../docs/agents/review.md). They should provide:
 
@@ -77,7 +77,7 @@ If the spec is missing, skip all Spec-axis groups and note this in the final rep
 
 Wait for every required group. Within each axis, reconcile overlaps and coverage gaps without changing the axis's judgement; request a targeted continuation when a required group is incomplete. Present the reconciled results under `## Standards` and `## Spec`. Do **not** rerank one axis against the other (see *Why two axes*).
 
-End with a one-line summary: total findings per axis, and the worst issue *within each axis* (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
+Close with the number of findings and the worst issue, if any, within each axis.
 
 ## Why two axes
 

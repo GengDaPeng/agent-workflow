@@ -15,7 +15,7 @@
 | `handoff` | 修复交接，不读 diff | 来源 REVIEW、审查版本、current head、Context 版本、活动 RR、已有闭环证据、影响结论的未解决 thread 形成唯一状态 |
 | `publish` | 发布前复核，加 `--previous <review manifest>` | head 未变；`context`、`state` 漂移已判断是否影响结论 |
 
-- `publish` 发现 head 变了就停止发布，按“分级与复核”对新 head 重定范围；不把旧结论发到新 head 上。只是指纹变化时，不机械重审。
+- `publish` 发现 head 变化时停止发布旧草稿，按“分级与复核”重定范围。单纯指纹变化不触发重审。
 - 修复交接按来源 REVIEW 识别 RR，不脱离来源单看编号；影响结论的 inline finding 必须回链到结构化 REVIEW 的 RR。归一为：
 
   | 来源 REVIEW | 审查版本 | RR | 类型 | FIX-REPLY | RECHECK | 当前状态 |
