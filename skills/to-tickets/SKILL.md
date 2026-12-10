@@ -34,7 +34,7 @@ Break the work into **tracer bullet** tickets.
 
 - Each slice delivers a complete, bounded and independently verifiable outcome across every relevant layer.
 - Keep the scope understandable and reviewable as a whole; implementation phases stay inside the ticket.
-- Keep preparatory work with its consumer unless a separate slice delivers a useful outcome or unlocks genuine parallel delivery.
+- Keep preparatory work with its consumer unless a separate slice delivers a useful outcome, unlocks genuine parallel delivery, or combining a complex domain model or contract with multi-view frontend consumers would exceed what one deep review can reliably understand and review — in that case, split into an independently verifiable model/contract slice and consumer page slices linked by blocking edges.
 - Together the slices cover every parent clause, contract seam, and durable follow-up.
 
 Give each ticket its **blocking edges** — only the other tickets that must complete before it can start, not a preferred execution order. A ticket with no blockers can start immediately.

@@ -18,6 +18,7 @@ const {
   previousSnapshotGaps,
   reviewStateFingerprint,
   readyCheckArgs,
+  summarizeReviewRounds,
   contextSnapshotDriftFields,
 } = require('./collect-pr-context');
 
@@ -37,6 +38,70 @@ assert.deepEqual(buildDecisionSummary({
   gaps: [],
   manifest: '/tmp/pr-7/manifest.json',
 });
+assert.deepEqual(buildDecisionSummary({
+  mode: 'review',
+  pr: 7,
+  outDir: '/tmp/pr-7',
+  metadata: { headRefOid: 'a'.repeat(40) },
+  context: { contract: 'task-comment-url', grade: 'S级' },
+  reviewRound: { reviews: 1, rechecks: 2, completed: 3, next: 4 },
+  gaps: [],
+}).reviewRound, { reviews: 1, rechecks: 2, completed: 3, next: 4 });
+
+{
+  const head = 'a'.repeat(40);
+  const reviewComment = (id, status = 'MUST') => ({
+    id,
+    body: `评论者：demo-reviewer\n[REVIEW][${status}]\n结论：${status === 'PASS' ? '通过' : '仍需修改'}\n\n## 复核元数据\n- 任务分级：A级\n- 审查版本：${head}\n`,
+  });
+  const recheckComment = (id, rrs = ['RR-001'], status = 'MUST') => ({
+    id,
+    body: `评论者：demo-reviewer\n[RECHECK][${status}]${rrs.map((rr) => `[${rr}]`).join('')}\n来源：#1\n复核版本：${head}\n任务分级：A级\n结论：${status === 'PASS' ? '通过' : '仍需修改'}\n`,
+  });
+  const fixReplyComment = (id) => ({
+    id,
+    body: `评论者：demo-dev\n[FIX-REPLY]\n来源：#1 [RR-001]\n修复版本：${head}\n处理：已按 [REVIEW][MUST] 与 [RECHECK][MUST][RR-001] 修复\n证据：npm test 通过\n`,
+  });
+
+  // 首审：空数组或空分页均为第 1 轮。
+  assert.deepEqual(summarizeReviewRounds([]), { reviews: 0, rechecks: 0, completed: 0, next: 1 });
+  assert.deepEqual(summarizeReviewRounds([[]]), { reviews: 0, rechecks: 0, completed: 0, next: 1 });
+
+  // 多轮复查（1 REVIEW + 2 RECHECK → 第 4 轮），跨分页且忽略非结构化 / 草稿引用 / FIX-REPLY。
+  assert.deepEqual(summarizeReviewRounds([
+    [
+      { id: 1, body: '普通讨论：稍后提交 [REVIEW][MUST] 或 [RECHECK][MUST][RR-001]。' },
+      { id: 2, body: '草稿预览：\n[REVIEW][MUST]\n结论：仍需修改' },
+      { id: 3, body: '```md\n评论者：demo-reviewer\n[REVIEW][MUST]\n结论：仍需修改\n```' },
+      { id: 4, body: '> 评论者：demo-reviewer\n> [REVIEW][MUST]\n> 结论：仍需修改' },
+      { id: 5, body: '<!--\n评论者：demo-reviewer\n[REVIEW][MUST]\n-->\n补充说明' },
+      { id: 6, body: '    评论者：demo-reviewer\n    [REVIEW][MUST]' },
+      { id: 7, body: '评论者：demo-reviewer\n[REVIEW][DRAFT]\n结论：草稿' },
+      { id: 8, body: '评论者：demo-reviewer\n[RECHECK][MUST]\n缺少 RR 编号' },
+      reviewComment(10, 'MUST'),
+      fixReplyComment(11),
+      recheckComment(12, ['RR-001'], 'MUST'),
+    ],
+    [
+      fixReplyComment(13),
+      recheckComment(14, ['RR-001', 'RR-002'], 'MUST'),
+    ],
+  ]), { reviews: 1, rechecks: 2, completed: 3, next: 4 });
+
+  // 编辑评论与分页去重：同 id 跨页按最新版本计一次；编辑撤回为非结构化后不计入。
+  assert.deepEqual(summarizeReviewRounds([
+    [reviewComment(20, 'MUST'), reviewComment(21, 'MUST')],
+    [
+      { id: 20, body: `${reviewComment(20, 'MUST').body}\n补充核对说明` },
+      { id: 21, body: '已撤回草稿：\n> [REVIEW][MUST]' },
+    ],
+  ]), { reviews: 1, rechecks: 0, completed: 1, next: 2 });
+
+  // PASS 结论也计入既有审查轮次（例如合并前又有新提交再次复核）。
+  assert.deepEqual(summarizeReviewRounds([[reviewComment(30, 'PASS')]]), {
+    reviews: 1, rechecks: 0, completed: 1, next: 2,
+  });
+}
 
 assert.deepEqual(collectionPlan('diagnose'), ['metadata']);
 assert.deepEqual(collectionPlan('diagnose', 'ci'), ['metadata', 'ci']);
@@ -192,11 +257,12 @@ function gitFixture(prefix, branch) {
 const diagnoseRepo = gitFixture('collect-pr-diagnose-repo.', 'main');
 process.on('exit', () => fs.rmSync(diagnoseRepo, { recursive: true, force: true }));
 
-function runCollector(metadataSequence, { mode = 'diagnose', cwd = diagnoseRepo } = {}) {
+function runCollector(metadataSequence, { mode = 'diagnose', cwd = diagnoseRepo, issueCommentPagesSequence = [[[]]] } = {}) {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'collect-pr-context-test.'));
   const fakeBin = path.join(tempDir, 'bin');
   const outDir = path.join(tempDir, 'out');
   const counter = path.join(tempDir, 'counter');
+  const commentsCounter = path.join(tempDir, 'comments-counter');
   const callsFile = path.join(tempDir, 'calls');
   fs.mkdirSync(fakeBin);
   const fakeGh = path.join(fakeBin, 'gh');
@@ -214,6 +280,12 @@ if (args[0] === 'pr' && args[1] === 'view') {
   process.stdout.write('[{"data":{"repository":{"pullRequest":{"reviewThreads":{"nodes":[],"pageInfo":{"hasNextPage":false}}}}}}]');
 } else if (args.some((arg) => arg.includes('/files?'))) {
   process.stdout.write('[[{"filename":"scripts"}]]');
+} else if (args.some((arg) => arg.includes('/issues/') && arg.includes('/comments?'))) {
+  const file = process.env.FAKE_GH_COMMENTS_COUNTER;
+  const index = fs.existsSync(file) ? Number(fs.readFileSync(file, 'utf8')) : 0;
+  const values = JSON.parse(process.env.FAKE_GH_ISSUE_COMMENTS);
+  fs.writeFileSync(file, String(index + 1));
+  process.stdout.write(JSON.stringify(values[Math.min(index, values.length - 1)]));
 } else {
   process.stdout.write('[[]]');
 }
@@ -229,8 +301,10 @@ if (args[0] === 'pr' && args[1] === 'view') {
       ...process.env,
       PATH: `${fakeBin}${path.delimiter}${process.env.PATH}`,
       FAKE_GH_COUNTER: counter,
+      FAKE_GH_COMMENTS_COUNTER: commentsCounter,
       FAKE_GH_CALLS: callsFile,
       FAKE_GH_METADATA: JSON.stringify(metadataSequence),
+      FAKE_GH_ISSUE_COMMENTS: JSON.stringify(issueCommentPagesSequence),
     },
   });
   return {
@@ -267,6 +341,41 @@ try {
   assert.equal(matched.result.status, 0, matched.result.stderr);
   assert.deepEqual(matched.manifest.gaps, []);
   assert(matched.manifest.context && matched.manifest.diff && matched.manifest.stateFingerprint);
+  assert.deepEqual(matched.manifest.reviewRound, { reviews: 0, rechecks: 0, completed: 0, next: 1 });
+  assert.deepEqual(JSON.parse(matched.result.stdout).reviewRound, { reviews: 0, rechecks: 0, completed: 0, next: 1 });
+
+  // 多轮复查（1 REVIEW + 2 RECHECK + FIX-REPLY + 草稿引用，跨两页）：仅作平台事实提示，不阻断取证。
+  const multiRoundPages = [
+    [
+      { id: 1, body: `评论者：demo-reviewer\n[REVIEW][MUST]\n结论：仍需修改\n任务分级：S级\n审查版本：${head}\n` },
+      { id: 2, body: `评论者：demo-dev\n[FIX-REPLY]\n来源：#1 [RR-001]\n修复版本：${head}\n处理：已修\n证据：ok\n` },
+      { id: 3, body: '```md\n评论者：demo-reviewer\n[REVIEW][MUST]\n```' },
+    ],
+    [
+      { id: 4, body: `评论者：demo-reviewer\n[RECHECK][MUST][RR-001]\n来源：#1\n复核版本：${head}\n任务分级：S级\n结论：仍需修改\n` },
+      { id: 5, body: `评论者：demo-reviewer\n[RECHECK][MUST][RR-001][RR-002]\n来源：#1\n复核版本：${head}\n任务分级：S级\n结论：仍需修改\n` },
+    ],
+  ];
+  const multiRound = runCollector([reviewMetadata], {
+    mode: 'review', cwd: reviewRepo, issueCommentPagesSequence: [multiRoundPages],
+  });
+  assert.equal(multiRound.result.status, 0, multiRound.result.stderr);
+  assert.deepEqual(multiRound.manifest.gaps, []);
+  assert.deepEqual(multiRound.manifest.reviewRound, { reviews: 1, rechecks: 2, completed: 3, next: 4 });
+  assert.deepEqual(JSON.parse(multiRound.result.stdout).reviewRound, { reviews: 1, rechecks: 2, completed: 3, next: 4 });
+
+  // 取证期间评论被新增/编辑：触发评论状态漂移缺口，同时 reviewRound 与末次快照保持一致。
+  const editedDuringCollect = runCollector([reviewMetadata], {
+    mode: 'review',
+    cwd: reviewRepo,
+    issueCommentPagesSequence: [
+      [[]],
+      [[{ id: 9, body: `评论者：demo-reviewer\n[REVIEW][MUST]\n结论：仍需修改\n任务分级：S级\n审查版本：${head}\n` }]],
+    ],
+  });
+  assert.equal(editedDuringCollect.result.status, 2, editedDuringCollect.result.stderr);
+  assert.equal(editedDuringCollect.manifest.collectionStateDrift, true);
+  assert.deepEqual(editedDuringCollect.manifest.reviewRound, { reviews: 1, rechecks: 0, completed: 1, next: 2 });
 
   for (const mismatch of [
     { headRefName: 'another-branch' },
@@ -282,6 +391,7 @@ try {
     assert.equal(blocked.manifest.context, undefined);
     assert.equal(blocked.manifest.diff, undefined);
     assert.equal(blocked.manifest.stateFingerprint, undefined);
+    assert.equal(blocked.manifest.reviewRound, undefined);
   }
 } finally {
   fs.rmSync(reviewRepo, { recursive: true, force: true });
