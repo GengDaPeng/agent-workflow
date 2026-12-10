@@ -6,7 +6,7 @@
 - Context 只接受 `pr-delivery` 规定的两种来源，不接受裸任务编号。
 - 多阶段取证结束时重读 metadata；body、head、base 或文件数变了，本轮证据作废。
 
-用参数文件给出的取证命令；默认 `node <skill-dir>/scripts/collect-pr-context.js --pr <n> --mode <模式>`，可加 `--repo owner/repo`、`--out-dir <空目录>`。stdout 是一行 JSON 摘要，含 `head`、`context`、`grade`、`gaps`、`manifest`；需要完整证据时再读 manifest 和同目录产物。退出码 `0` 只表示机械证据完整，不表示审查通过或可合并；`2` 表示 `gaps` 非空，先报告缺口，不进入依赖它的下一步；`1` 是参数或环境错误。
+用参数文件给出的取证命令；默认 `node <skill-dir>/scripts/collect-pr-context.js --pr <n> --mode <模式>`，可加 `--repo owner/repo`、`--out-dir <空目录>`。stdout 是一行 JSON 摘要，含 `head`、`context`、`grade`、`gaps`、`manifest`；含评论状态取证时另有 `reviewRound`（PR 上已有结构化 REVIEW / RECHECK 轮次计数与下一轮序号，仅作平台事实提示、不阻断；是否触发修复熔断仍按 `task-closure` 的 `completion` 计轮单位与项目参数判断，默认按问题分计，参数文件覆写为按 PR 复核计轮时可直接引用）。需要完整证据时再读 manifest 和同目录产物。退出码 `0` 只表示机械证据完整，不表示审查通过或可合并；`2` 表示 `gaps` 非空，先报告缺口，不进入依赖它的下一步；`1` 是参数或环境错误。
 
 | 模式 | 用于 | 完成于 |
 |---|---|---|

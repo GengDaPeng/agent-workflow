@@ -3,7 +3,7 @@ name: implement
 description: 按任务卡、规格或 Issue 实现或修复生产行为，涉及生产代码、运行配置、数据迁移或自动化脚本；核验并处理 PR 或开发中的审查发现，准备 FIX-REPLY。
 ---
 
-开始前读取项目参数文件 [`docs/agents/git.md`](../../../docs/agents/git.md)。参数文件应提供设计检查点使用的 Skill；没有时跳过设计检查点。测试政策由 `tdd` 自己读取。
+开始前读取项目参数文件 [`docs/agents/git.md`](../../../docs/agents/git.md)。参数文件应提供设计检查点使用的 Skill（没有时跳过设计检查点）和专项审查方法路由（与 `pr-review` 共用；未配置时自审默认回退 `two-axis-code-review`）。测试政策由 `tdd` 自己读取。
 
 收到 Issue 引用时，先从 tracker 取回并报出标题；引用不明就问。输入是审查评论或结论时，直接读 [review-fix](references/review-fix.md)。
 
@@ -15,4 +15,4 @@ description: 按任务卡、规格或 Issue 实现或修复生产行为，涉及
 - 区分预期 RED、环境缺失和任务外的既有失败，不借机扩大改动。类型、import 或业务逻辑错误按实际类别报告，不归为 lint。
 - 注释只写代码表达不了的原因：外部限制、不明显的约束、临时绕行及何时撤掉；规范编号和过程记录不进注释，改到的旧注释里有就顺手删掉。
 - 任务命题装不下所需工作时，停止受影响部分，调用 Skill 工具：`task-closure` 报告边界，不在实现上下文设计子任务。
-- 做完后自审。A级、S级改动调用 Skill 工具：`two-axis-code-review`，审本任务的完整改动；B级对照任务、实际 diff 和验证自查。成立的问题修完，再提交到当前任务分支；交付调用 Skill 工具：`pr-delivery`。PR 开出后按 [structured-review-output 的“等待对方评论”](../pr-review/references/structured-review-output.md#等待对方评论) 等审查结论；收到 MUST 就读 [review-fix](references/review-fix.md)。
+- 做完后自审。A级、S级改动按项目参数文件的专项审查方法路由，调用 Skill 工具按命中方法审本任务的完整改动（未配置或未命中时默认回退 `two-axis-code-review`）；B级对照任务、实际 diff 和验证自查。成立的问题修完，再提交到当前任务分支；交付调用 Skill 工具：`pr-delivery`。PR 开出后按 [structured-review-output 的“等待对方评论”](../pr-review/references/structured-review-output.md#等待对方评论) 等审查结论；收到 MUST 就读 [review-fix](references/review-fix.md)。

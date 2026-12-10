@@ -7,6 +7,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { checkPrContext, parseTaskCommentUrl } = require('../../pr-delivery/scripts/pr-body-check');
 const { installedProjectConfig, splitCommand } = require('../../pr-delivery/scripts/project-config');
+const { readReviewCredential } = require('./pr-comments-check');
 
 const MODES = new Set(['diagnose', 'review', 'handoff', 'publish']);
 const FOCUSES = new Set(['ci', 'comments', 'context', 'scope', 'ready']);
@@ -243,6 +244,33 @@ function flattenGhPages(value) {
   return Array.isArray(value) ? value.flatMap((page) => Array.isArray(page) ? page : [page]) : [];
 }
 
+function summarizeReviewRounds(issueCommentPages) {
+  const byId = new Map();
+  const comments = [];
+  for (const comment of flattenGhPages(issueCommentPages)) {
+    if (!comment || typeof comment !== 'object') continue;
+    if (comment.id != null) {
+      const key = String(comment.id);
+      if (byId.has(key)) {
+        comments[byId.get(key)] = comment;
+        continue;
+      }
+      byId.set(key, comments.length);
+    }
+    comments.push(comment);
+  }
+  let reviews = 0;
+  let rechecks = 0;
+  comments.forEach((comment, index) => {
+    const credential = readReviewCredential(comment, index);
+    if (!credential) return;
+    if (credential.tag === 'REVIEW') reviews += 1;
+    else if (credential.tag === 'RECHECK') rechecks += 1;
+  });
+  const completed = reviews + rechecks;
+  return { reviews, rechecks, completed, next: completed + 1 };
+}
+
 function collectDiff({ metadata, repo, root, outDir, pr, gh, localFallback, config }) {
   try {
     const diff = gh(['pr', 'diff', pr, '--repo', repo]);
@@ -282,6 +310,7 @@ function collectState({ repo, outDir, pr, gh, artifactPrefix = '' }) {
   writeArtifact(outDir, `${artifactPrefix}reviews-pages.json`, reviewsRaw);
   writeArtifact(outDir, `${artifactPrefix}review-threads-pages.json`, threadsRaw);
   return {
+    reviewRound: summarizeReviewRounds(JSON.parse(issueRaw)),
     reviewThreadPages: JSON.parse(threadsRaw),
     fingerprint: sha256(`${issueRaw}\n${reviewsRaw}\n${threadsRaw}`),
   };
@@ -392,6 +421,7 @@ function collect(args) {
       evidence.reviewThreadPages = state.reviewThreadPages;
       evidence.commentsFingerprint = state.fingerprint;
       manifest.stateFingerprint = reviewStateFingerprint(metadata, state.fingerprint);
+      manifest.reviewRound = state.reviewRound;
     });
   }
   if (plan.includes('ready')) {
@@ -422,6 +452,7 @@ function collect(args) {
         evidence.reviewThreadPages = finalState.reviewThreadPages;
         evidence.commentsFingerprint = finalState.fingerprint;
         manifest.stateFingerprint = reviewStateFingerprint(finalMetadata, finalState.fingerprint);
+        manifest.reviewRound = finalState.reviewRound;
         manifest.collectionStateDrift = initialFingerprint !== finalState.fingerprint;
         manifest.collectionStateMetadataDrift = metadataDriftFields(stateStartMetadata, finalMetadata);
         if (manifest.collectionStateDrift) {
@@ -498,6 +529,7 @@ function buildDecisionSummary(manifest) {
     grade: manifest.context?.grade || null,
     gaps: manifest.gaps,
     ...(manifest.notes?.length ? { notes: manifest.notes } : {}),
+    ...(manifest.reviewRound ? { reviewRound: manifest.reviewRound } : {}),
     ...(Array.isArray(manifest.changedSincePrevious)
       ? { changedSincePrevious: manifest.changedSincePrevious }
       : {}),
@@ -531,5 +563,6 @@ module.exports = {
   previousSnapshotGaps,
   readyCheckArgs,
   reviewStateFingerprint,
+  summarizeReviewRounds,
   contextSnapshotDriftFields,
 };
