@@ -1,5 +1,11 @@
 # Completion
 
+**Architectural impact**
+
+Before declaring a task complete, ask whether today's requirements and constraints justify this approach even without a precedent in the codebase. Repetition alone cannot establish that a pattern fits. When reusing one, check whether its assumptions still hold and whether this change spreads a defect or extends a workaround beyond its purpose.
+
+If the next similar task followed this example, what would become harder to change or verify, and why? Ground findings in concrete consequences supported by current evidence. For any finding, apply [finding disposition](finding-disposition.md) to distinguish problems introduced or amplified here from independent existing problems. Hypothetical future needs alone do not justify blocking delivery or adding abstractions.
+
 A task is complete only when:
 
 - evidence bound to the delivered version proves its task proposition;
