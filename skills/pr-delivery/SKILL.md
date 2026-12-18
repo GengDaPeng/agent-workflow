@@ -9,7 +9,7 @@ description: 创建或更新 PR、撰写正文、等待 CI、修复交付门禁�
 
 - 主线、PR 模板与 Context 写法；
 - PR 预检、仅交付信息校验、Ready 检查的命令；
-- CI 请求方式。
+- CI 触发与补跑方式。
 
 缺失的项按本文默认值执行。Git 动作按 `git-workflow`。本 Skill 的交付止于报告 PR 状态，合并另行处理。
 

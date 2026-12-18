@@ -9,7 +9,7 @@ description: 多代理通过 Git 与 GitHub（Issue、PR、Discussion）协作�
 
 - 主线 ref 与 Git 写入包装器；
 - 提交前、PR 预检、仅交付信息校验、Ready、合并前的命令；
-- CI 请求方式与证据规则；
+- CI 触发、补跑方式与证据规则；
 - 分级与初始 PR 状态、交付 Skill、合并方式；
 - 冲突与裁决的责任方；
 - 工具专属的检出规则。
@@ -52,7 +52,7 @@ description: 多代理通过 Git 与 GitHub（Issue、PR、Discussion）协作�
 
 ## Ready 与合并
 
-- Ready 只核对证据和状态，不启动测试。转换后回读：非 Draft，且 head 未变。
+- Ready 动作与检查本身只核对证据和状态，不额外手工启动测试；转换后是否由平台事件自动触发 CI 见项目参数与实际工作流。转换后回读：非 Draft，且 head 未变。
 - 合并：
   1. 固定已核验的 head，跑合并前门禁。
   2. 向用户告知六项：分支、PR 状态、审查状态、CI 状态、合并方式、是否删远端分支。
