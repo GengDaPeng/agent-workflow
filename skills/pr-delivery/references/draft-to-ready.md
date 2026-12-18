@@ -9,4 +9,4 @@
 
 PR 已经是 Ready 时，做完第 1～3 步直接跑 Ready 检查（不带允许 Draft 的选项），不再转换。
 
-机器门禁只核分级、current head、复核凭据的身份、结论与祖先关系，以及 Git、PR、CI 的客观状态；评论链是否闭环由第 2 步判断，不由门禁推导。Ready 不启动测试，缺证据时交给 [ci-delivery-fix](ci-delivery-fix.md)。
+机器门禁只核分级、current head、复核凭据的身份、结论与祖先关系，以及 Git、PR、CI 的客观状态；评论链是否闭环由第 2 步判断，不由门禁推导。Ready 预检与转换动作本身不手工启动测试，但可能按仓库配置触发事件型自动 CI；需要跟踪自动运行或补齐缺失 CI 证据时，交给 [ci-delivery-fix](ci-delivery-fix.md)。
