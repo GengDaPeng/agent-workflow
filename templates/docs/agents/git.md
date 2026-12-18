@@ -26,7 +26,7 @@
 |---|---|
 | 提交前 | `node .agents/skills/git-workflow/scripts/skills-lock-check.js --staged`，再加项目自己的 lint 或测试 |
 | 创建 PR、更新正文 | `node .agents/skills/pr-delivery/scripts/pr-body-check.js --body <正文文件> [--draft]` |
-| 请求 CI | `<push 自动触发 / 手动触发命令>` |
+| CI 触发 / 补跑 | `<push 或转 Ready 自动触发 / 手动触发命令，详见“CI 与证据”>` |
 | 转 Ready 前 | `node .agents/skills/pr-review/scripts/ready-check.js --pr <编号> --allow-draft` |
 | Ready 复验、合并前 | `node .agents/skills/pr-review/scripts/ready-check.js --pr <编号>` |
 | 审查取证 | `node .agents/skills/pr-review/scripts/collect-pr-context.js --pr <编号> --mode <diagnose\|review\|handoff\|publish>` |
