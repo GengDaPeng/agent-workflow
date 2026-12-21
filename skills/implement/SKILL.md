@@ -57,4 +57,4 @@ description: 按任务卡、规格或 Issue 实现或修复生产行为，涉及
 
 - **先过自审关**：A级、S级改动按项目参数文件的专项审查方法路由，调用 Skill 工具按命中方法审完本任务的完整改动（未配置或未命中时默认回退 `two-axis-code-review`）；B级对照任务、实际 diff 与验证证据自查。
 - **修毕再交接**：自审成立的问题修完并复验通过后，按上方交付边界提交推送并调用 Skill 工具：`pr-delivery` 交付，或交回任务负责人核对一手 diff。
-- **审查接续**：PR 开出且由本上下文跟进时，按 [`structured-review-output` 的“等待对方评论”](../pr-review/references/structured-review-output.md#等待对方评论) 等待审查结论；收到 `MUST` 或审查发现时，读取 [`references/review-fix.md`](references/review-fix.md)。
+- **审查接续**：PR 开出且由本上下文跟进时，调用 Skill 工具：`pr-review` 并仅读取其 `structured-review-output` reference 的“等待对方评论”节等待审查结论；收到 `MUST` 或审查发现时，读取 [`references/review-fix.md`](references/review-fix.md)。
