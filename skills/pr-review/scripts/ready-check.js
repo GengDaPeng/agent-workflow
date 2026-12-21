@@ -2,7 +2,7 @@
 
 /**
  * 作用：轻量 Ready 检查，判断 PR 的 live 状态能否转 Ready / 合并。
- * 依次检查：live PR 正文过正文核心；同级装了 project-control 时校验 task-card 来源的置顶任务卡（与审查取证一致）；
+ * 依次检查：live PR 正文过正文核心；同级装了 project-role 时校验 task-card 来源的置顶任务卡（与审查取证一致）；
  * current head 有 REVIEW / RECHECK PASS 凭据；
  * statusCheckRollup 全绿；mergeable；Draft 规则（--allow-draft 只放行 A级 / S级草稿）。
  * 边界：不跑测试、不复用 CI 证据、不读 diff；项目有更重的 Ready 门禁时在 .agents/project.json 配 readyCheck。
@@ -18,7 +18,7 @@ const { checkCurrentHeadReview } = require('./pr-comments-check');
 
 const READY_FIELDS = 'body,isDraft,headRefOid,mergeable,statusCheckRollup,comments';
 const GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
-const TASK_CARD_CHECK = path.join(__dirname, '../../project-control/scripts/task-card-check.js');
+const TASK_CARD_CHECK = path.join(__dirname, '../../project-role/scripts/task-card-check.js');
 
 function defaultGh(args) {
   const result = spawnSync('gh', args, { encoding: 'utf8', stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });

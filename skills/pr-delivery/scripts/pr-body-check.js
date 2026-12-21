@@ -267,7 +267,7 @@ function parsePrContext(body, { repository } = {}) {
 }
 
 /**
- * checkTaskCard 由项目注入（例如 project-control 的 checkCurrentTaskCard）；未注入时只做正文解析与 URL 归属校验。
+ * checkTaskCard 由项目注入（例如 project-role 的 checkCurrentTaskCard）；未注入时只做正文解析与 URL 归属校验。
  */
 function checkPrContext({ body, repository, ghRunner, checkTaskCard } = {}) {
   const parsed = parsePrContext(body, { repository });

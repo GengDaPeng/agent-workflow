@@ -6,12 +6,13 @@ Before declaring a task complete, ask whether today's requirements and constrain
 
 If the next similar task followed this example, what would become harder to change or verify, and why? Ground findings in concrete consequences supported by current evidence. For any finding, apply [finding disposition](finding-disposition.md) to distinguish problems introduced or amplified here from independent existing problems. Hypothetical future needs alone do not justify blocking delivery or adding abstractions.
 
-A task is complete only when:
+A task is complete (and passes Task Owner acceptance) only when all five criteria hold:
 
-- evidence bound to the delivered version proves its task proposition;
-- no `FIX_CURRENT` or required decision remains unresolved;
-- every established out-of-scope problem has a durable reference;
-- the non-proof boundary is explicit.
+1. **Goal & scope alignment**: evidence bound to the delivered version proves every clause of the task proposition without smuggling in excluded or out-of-scope work; every established out-of-scope problem has a durable reference and the non-proof boundary is explicit.
+2. **Design fidelity & principle alignment**: rules, workflows, and UI specified by the task card, specs, or approved designs are delivered faithfully without unauthorized redesign (with real-runtime UI checks where required by project parameters). For uncodified details, omitted pieces, and newly surfaced edge handling, check against the system's design goals and core principles, frontline user commonsense, and project-configured mainstream product benchmarks—reject locally self-consistent over-engineering; whenever a design gap fails to meet core design principles, diverges sharply from commonsense/benchmarks, or has a clearly better/simpler alternative, stop the affected part and proactively escalate upward with options rather than silently patching around it.
+3. **Ruling & self-decision compliance**: any uncodified minor adjustments (self-decision / implicit-adjustment list) and newly added behavioral branches stay strictly outside the project's controller and user ruling gates, satisfy commonsense and minimal-mechanism checks, and never disguise newly invented business rules or `0 MUST` patch algorithms as self-decisions.
+4. **Minimal mechanism & footprint health**: core facts remain single-owner with no redundant writes or unjustified new tables, states, locks, caches, fallbacks, or algorithms; review core-area net diff and newly added mechanisms—any net expansion on a slimming/refactoring task, or any task reaching three or more review rounds, must justify every added block's necessity or prune it before declaring `DONE`.
+5. **Verification & review closure**: required verification and independent review pass on the delivered version, no `FIX_CURRENT` or required decision remains unresolved, and fixes address real reachable root causes rather than surface workarounds.
 
 A parent goal is complete only when:
 
@@ -40,4 +41,4 @@ Continue any other authorized, independent work; when none remains, report the e
 
 ## Report
 
-For task closeout, return `DONE` or `NOT_DONE`, delivered-version evidence, unresolved items, and the non-proof boundary. For parent closeout, also return clause-to-child evidence coverage, the integration result, and durable deferred work.
+For task acceptance/closeout, return `DONE` or `NOT_DONE`, delivered-version evidence, self-decision/ruling compliance confirmation, core footprint and added-mechanism summary (with justification if a slimming task grew or reached ≥3 review rounds), unresolved items, and the non-proof boundary. For parent closeout, also return clause-to-child evidence coverage, the integration result, and durable deferred work.
