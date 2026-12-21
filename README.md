@@ -31,7 +31,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 的自审调用 `two-axis-code-review`。`zong-heng-design` 的问法引用 `zong-heng-audit` 的十二问，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
+   `implement` 的自审按项目专项审查路由（默认回退 `two-axis-code-review`）。`zong-heng-design` 的反例探针复用 `zong-heng-audit` 的失败反例，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
    DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
