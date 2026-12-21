@@ -1,18 +1,10 @@
 # GEMINI.md
 
-本项目 AI 协作主入口在 `AGENTS.md`，请优先阅读。
+本项目 AI 协作主入口在 `AGENTS.md`，请优先阅读；本文仅定义多代理客户端协作拓扑与接入增量。
 
-## 分工（Antigravity 主控 + 本机 Codex / pi 执行）
+## 角色分流与委派拓扑（Antigravity 主控 + 本机 Codex / `pi` 协同）
 
-- **主控与任务负责人**：角色边界按 `project-role` 分流（项目主控 / 任务负责人）；主控负责全项目调度、升级裁决、合入前一手 diff 抽核与队列失败定界（环境抖动重试，代码/夹具缺陷打回原负责人），通过派发拆出各条线的任务负责人（各自独立工作树）。
-- **委派分工**：按 `project-role` 委派实施与独立审查时优先调本机 Codex（无 Codex 或需分片并行时派独立子代理/蜂群）；负责人核对一手 diff 完成验收并在 PR 记录两项客观数据后报 `交付就绪`，由主控抽核合并/入队。
-- **PR 审查与交付流**：首轮实现核对一手 diff 并通过本地验证后开 Draft PR，拉起独立 Codex 主审发 `[REVIEW]`；正常审查往返（`[REVIEW]` / `[FIX-REPLY]` / `[RECHECK]`）由实施方与独立主审直连闭环（受限沙盒或多方并行时由负责人统一推送并原样汇总发布 `[FIX-REPLY]`）。待适用当前提交的 `[REVIEW][PASS]` 或 `[RECHECK][PASS]` 且活动项清零后，按 [git.md](docs/agents/git.md) 与 `pr-delivery` 完成 CI、Ready 预检与转 Ready，再由负责人按 `task-closure` 验收报 `交付就绪`。
-- **自动推进边界**：方案定好并获准实施后，从本地验证、开 Draft PR、直连审查闭环到按 [git.md](docs/agents/git.md) 与 `pr-delivery` 完成 CI 与转 Ready 连续推进；仅在需求/方案裁决、设计遗漏或未达核心理念、尺度分歧、第 4 轮硬停、破坏性操作及未获持续授权的最终合并暂停上报。
-- **第三方快审（`pi`）**：只供负责人内部参考，不往 GitHub PR 发阻断门禁；正式门禁只认独立主审。
-- **派发命令与模型档位**：见 [model-routing.md](docs/agents/model-routing.md#派发方式)（独立主审需调 GitHub API 或 `/tmp` 时不加 `-s read-only`，在指令中约束工作区零改动并核对 `git status` 干净）。
-
-## 负责人全局把关（按需介入）
-
-- **首轮与终验核对一手 diff**：结合 `task-closure` 五项判据核对真实 diff 与验证证据，重点防越界自决、手搓通用轮子、偏离核心设计理念与未解释膨胀。
-- **异常与分歧介入**：正常修 Bug 轮次留给实施方与主审直连闭环；发现偏离目标、过度设计或双方对审查尺度与业务口径存在分歧时介入叫停——方向与范围偏差当场纠偏，审查尺度分歧交项目主控裁决，业务规则或设计理念呈报用户裁决。
-- **3 轮复盘与第 4 轮硬停**：按 [git.md](docs/agents/git.md) 的修复轮次上限执行——满 3 轮仍未通过时暂停逐条打补丁，由负责人跳出既有审查视角全局梳理并提交整顿版交第 4 轮全面复查；第 4 轮仍未收口则立即停止并向用户或主控汇报分歧请裁决。
+- **角色分流**：项目级调度与单任务交付按 `project-role` 分流（**项目主控** / **任务负责人**，项目参数见 [`docs/agents/control.md`](docs/agents/control.md)）。主控负责全局排期、技术分歧裁决、合入前一手 diff 抽核与合并队列失败定界；各条线任务负责人在各自独立干净的工作树中承接单卡并负最终验收第一责任。
+- **实施与独立审查委派**：任务负责人按 `project-role` 委派成块实施（`implement`）与独立主审（`pr-review`）时，优先按 [`docs/agents/model-routing.md`](docs/agents/model-routing.md#派发方式) 调本机 Codex（无 Codex 或需分片并行时派独立子代理/蜂群；独立主审需调 GitHub API 或写 `/tmp` 时不加 `-s read-only`，在指令中强制约束工作区零改动并完毕核对 `git status` 干净）。
+- **第三方只读快审（`pi`，可选）**：仅供任务负责人内部多视角参谋，不往 GitHub PR 发阻断门禁；正式复核门禁只认独立主审。
+- **PR 审查、交付与自动推进边界**：方案定稿获准实施后，从本地验证、负责人核一手 diff 开 Draft PR、实施方与独立主审直连审查闭环，到按 [`docs/agents/git.md`](docs/agents/git.md) 与 `pr-delivery` 完成 CI、Ready 预检与转 Ready 连续静默推进，并由负责人按 `task-closure` 终验落盘客观数据后报 `交付就绪`。仅在命中需求/方案裁决门、设计遗漏或未达系统核心理念、审查尺度分歧、3+1 轮次修复停止线（见 [git.md](docs/agents/git.md)）、破坏性操作及未获持续授权的最终合并时暂停上报。

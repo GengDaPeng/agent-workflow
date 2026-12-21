@@ -18,7 +18,7 @@ Before changing, reviewing, or closing work, fix these four facts from the user'
 
 If any fact is unknown, report the smallest evidence gap that prevents the current decision. Do not silently substitute an implementation idea, file boundary, review comment, or child task for the proposition.
 
-When the current task proposition no longer carries the required work, report that boundary and the accepted remaining goal; do not design child tasks here. If one clear goal now needs multiple execution Issues, the calling workflow routes it to `to-tickets`.
+When the current task proposition no longer carries the required work, report that boundary and the accepted remaining goal; do not design child tasks here. If one clear goal now needs multiple execution Issues, the calling workflow routes it to `to-tickets` when installed (or confirms the split with the user and creates tickets under its own tracker rules when `to-tickets` is not installed).
 
 ## Read only the active branch
 

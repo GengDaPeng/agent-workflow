@@ -28,6 +28,6 @@ Re-evaluate the task proposition before proceeding when work would introduce or 
 - the acceptance proposition or the evidence needed to prove it;
 - a unit of work that no longer fits one fresh implementation context.
 
-If the change is necessary to prove the current proposition, return `DECISION_REQUIRED` and the boundary that no longer fits. If it is an established finding that is independently valid but not necessary, return `TRACK_ISSUE` and continue only within the original proposition. Preserve completed in-scope work and evidence; do not turn discovery into an unbounded patch loop. After a decision, any required multi-task structure is owned by `to-tickets`, not this contract.
+If the change is necessary to prove the current proposition, return `DECISION_REQUIRED` and the boundary that no longer fits. If it is an established finding that is independently valid but not necessary, return `TRACK_ISSUE` and continue only within the original proposition. Preserve completed in-scope work and evidence; do not turn discovery into an unbounded patch loop. After a decision, any required multi-task structure is owned by the calling workflow (routing to `to-tickets` when installed, or confirming the split with the user before creating tickets), not this contract.
 
 Return the disposition, reason, evidence, and follow-up or decision reference when required.
