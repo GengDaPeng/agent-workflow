@@ -12,7 +12,7 @@
 ## PR 来源
 
 - 每个活动 RR 写明落地：修复与验证、Issue URL、反证或用户裁决。不用“已修 / 不处理 / 转 issue”这类笼统说法。
-- 委派模式下，实施方只向任务负责人交回每个已修 RR 的处理说明与验证证据草稿，不直接推送或发 PR 评论；由任务负责人验 diff、合并全部 RR 处置（修复、驳回、转 Issue 与裁决）并推送后，按 `pr-review` 的 `structured-review-output` reference 统一发一条 `[FIX-REPLY]`。单会话无委派直做时，由本上下文推送并发布 `[FIX-REPLY]`。
+- 修复 head 推送后，由实施方直接按 `pr-review` 的 `structured-review-output` reference 汇总发一条 `[FIX-REPLY]`（同一 head 多个来源合并；处于无外网受限沙盒或多实施方并行时，将各已修 RR 的说明与证据草稿交由任务负责人原样汇总发布）。遇主审事实看漏时附代码位置或实跑反证交主审复核；遇过度防御/尺度分歧或旧口径死角时，暂停该项并交任务负责人升级主控或用户裁决。
 - 影响结论但没有来源 RR 的 inline thread，退回审查者结构化；其余 thread 可以回复，resolve 需用户明确授权。
 - 开 PR 或发 FIX-REPLY 后，按 `structured-review-output` 的“等待对方评论”接续。
 
