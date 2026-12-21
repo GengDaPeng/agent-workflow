@@ -1,6 +1,6 @@
 ---
 name: task-closure
-description: Classify findings and scope disputes, repair a root cause across its affected surface, or judge task and parent completion and when a repair loop must stop.
+description: Classify findings and scope disputes, repair a root cause across its affected surface, or judge task acceptance, completion, and when a repair loop must stop.
 ---
 
 # Task Closure
@@ -23,6 +23,6 @@ When the current task proposition no longer carries the required work, report th
 ## Read only the active branch
 
 - **Classifying a finding, repairing a root cause, or controlling scope drift**: read [finding-disposition.md](references/finding-disposition.md).
-- **Closing a task or parent goal, or deciding whether a repair loop must stop**: read [completion.md](references/completion.md).
+- **Accepting or closing a task or parent goal, or deciding whether a repair loop must stop**: read [completion.md](references/completion.md).
 
 Read both references only when the action needs both.

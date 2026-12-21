@@ -73,7 +73,7 @@ test('CLI 读取 live PR 并设置退出码', () => {
   assert.match(out[1], /mergeable=UNKNOWN/);
 });
 
-test('装了 project-control 时校验 task-card 来源的任务卡，没装时只看正文', () => {
+test('装了 project-role 时校验 task-card 来源的任务卡，没装时只看正文', () => {
   const taskUrl = `https://github.com/${REPO}/issues/45#issuecomment-678`;
   const card = (overrides = {}) => ({
     id: 678, html_url: taskUrl, issue_url: `https://api.github.com/repos/${REPO}/issues/45`,

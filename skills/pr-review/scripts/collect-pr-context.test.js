@@ -397,7 +397,7 @@ try {
   fs.rmSync(reviewRepo, { recursive: true, force: true });
 }
 
-// 任务卡软依赖：同级装了 project-control 就校验置顶 / Issue Open / status:tasked / Grade，没装只校验 URL 并留 note。
+// 任务卡软依赖：同级装了 project-role 就校验置顶 / Issue Open / status:tasked / Grade，没装只校验 URL 并留 note。
 {
   const repo = 'example/app';
   const taskUrl = `https://github.com/${repo}/issues/45#issuecomment-678`;
@@ -429,7 +429,7 @@ try {
       metadata: { body: prBody() }, repo, outDir, gh: fakeGh(card({ pin: null })),
       taskCardCheck: path.join(outDir, 'missing/task-card-check.js'),
     });
-    assert.equal(unchecked.note, '未安装 project-control，任务卡未校验（只校验了任务评论 URL 归属）。');
+    assert.equal(unchecked.note, '未安装 project-role，任务卡未校验（只校验了任务评论 URL 归属）。');
     assert.equal(unchecked.summary.commentId, '678');
     assert.equal(unchecked.taskCard.updatedAt, '2026-11-01T00:00:00Z');
     assert.deepEqual(buildDecisionSummary({ pr: 7, mode: 'review', outDir, metadata: {}, gaps: [], notes: [unchecked.note] }).notes, [unchecked.note]);

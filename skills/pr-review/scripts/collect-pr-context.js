@@ -181,11 +181,11 @@ function repositoryRoot() {
   return command('git', ['rev-parse', '--show-toplevel'], process.cwd()).trim();
 }
 
-const TASK_CARD_CHECK = path.join(__dirname, '../../project-control/scripts/task-card-check.js');
-const TASK_CARD_UNCHECKED = '未安装 project-control，任务卡未校验（只校验了任务评论 URL 归属）。';
+const TASK_CARD_CHECK = path.join(__dirname, '../../project-role/scripts/task-card-check.js');
+const TASK_CARD_UNCHECKED = '未安装 project-role，任务卡未校验（只校验了任务评论 URL 归属）。';
 
 /**
- * 软依赖：同级安装了 project-control 时注入它的任务卡检查（置顶、Issue Open、status:tasked、Grade 一致）；
+ * 软依赖：同级安装了 project-role 时注入它的任务卡检查（置顶、Issue Open、status:tasked、Grade 一致）；
  * 未安装时只校验正文与任务评论 URL 归属，并返回 note。
  */
 function collectContext({ metadata, repo, outDir, gh, artifactPrefix = '', config = {}, taskCardCheck = TASK_CARD_CHECK }) {

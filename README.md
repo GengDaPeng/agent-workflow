@@ -21,7 +21,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 组 | Skill | 读的参数文件 |
    |---|---|---|
    | 交付 | `git-workflow`、`implement`、`pr-delivery`、`pr-review`、`task-closure`、`tdd`、`diagnosing-bugs`、`two-axis-code-review`、`data-governance` | `git.md`、`testing.md`、`domain.md`、`review.md`、`issue-tracker.md` |
-   | 主控（需先装交付组） | `project-control`、`agent-message` | `control.md` |
+   | 角色与协作（需先装交付组） | `project-role`、`agent-message` | `control.md` |
    | Issue 分流与拆票 | `triage`、`to-tickets`、`domain-modeling`、`grilling` | `issue-tracker.md`、`triage-labels.md`、`domain.md` |
    | 探索 | `wayfinder`、`research`、`prototype`、`domain-modeling`、`grilling` | `issue-tracker.md`、`git.md`、`domain.md` |
    | 架构 | `improve-codebase-architecture`、`codebase-design`、`domain-modeling`、`grilling` | `domain.md` |
@@ -31,7 +31,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 的自审调用 `two-axis-code-review`。`zong-heng-design` 的问法引用 `zong-heng-audit` 的十二问，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-control` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
+   `implement` 的自审调用 `two-axis-code-review`。`zong-heng-design` 的问法引用 `zong-heng-audit` 的十二问，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
    DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
@@ -62,10 +62,10 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `pr-delivery/scripts/pr-body-check.js` | PR 正文必需段、Context、Verification、Merge Danger、Draft 与分级 |
 | `pr-review/scripts/pr-comments-check.js` | REVIEW / RECHECK 评论字段与 current head 通过凭据 |
 | `pr-review/scripts/ready-check.js` | 轻量 Ready：正文、任务卡、通过凭据、检查全绿、可合并、Draft |
-| `project-control/scripts/task-card-check.js` | 置顶任务卡校验与 artifact |
+| `project-role/scripts/task-card-check.js` | 置顶任务卡校验与 artifact |
 | `git-workflow/scripts/skills-lock-check.js` | 已安装 Skill 与 `skills-lock.json` 散列一致，可放进 pre-commit |
 
-跨 Skill 硬依赖只有 `pr-review → pr-delivery`；装了 `project-control` 时，`pr-review` 的取证与 Ready 检查会顺带校验置顶任务卡，没装就只校验任务评论链接属于本仓库。本仓库自测：`npm test`。
+跨 Skill 硬依赖只有 `pr-review → pr-delivery`；装了 `project-role` 时，`pr-review` 的取证与 Ready 检查会顺带校验置顶任务卡，没装就只校验任务评论链接属于本仓库。本仓库自测：`npm test`。
 
 ## Skill
 
@@ -89,9 +89,9 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `pr-review` | 审查或诊断 live PR 的 current head；REVIEW / FIX-REPLY / RECHECK 评论协议 |
 | `pr-delivery` | 创建或更新 PR、写正文、等 CI、修交付门禁、转 Ready |
 | `implement` | 按任务实现或修复，处理审查发现并发 FIX-REPLY |
-| `task-closure` | 判断发现项归属、根因修复范围、任务完成与修复停止线 |
+| `task-closure` | 判断发现项归属、根因修复范围、任务五项验收标准、完成收口与修复停止线 |
 | `agent-message` | 手动调用：独立会话之间按固定事件和模板通信 |
-| `project-control` | 手动调用：受委托担任项目主控，安排、派发、决定与收尾 |
+| `project-role` | 手动调用：按指定角色分流担任项目主控（调度/裁决/防线抽检）或任务负责人（不写代码/委派实施审查/纠偏/验收） |
 | `grilling` | 按决策树逐轮追问，直到双方理解一致 |
 | `research` | 对照一手资料调研并标注出处 |
 | `prototype` | 做一次性原型回答设计问题（逻辑或界面） |
@@ -103,4 +103,4 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
 `codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 由其 `code-review` 改造而来，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
 
-`git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-control`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units`、`data-governance` 是本仓库在多代理协作与工程治理实践中整理出的约定与规范。
+`git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-role`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units`、`data-governance` 是本仓库在多代理协作与工程治理实践中整理出的约定与规范。
