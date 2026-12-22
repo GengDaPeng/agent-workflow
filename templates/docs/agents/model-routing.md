@@ -24,7 +24,7 @@
   - **模型与思考深度**：Antigravity 将型号与思考深度合并为一个 `model` 参数；主控在 `swarm add` 时按本表显式传入 `model`，避免留空继承主控档位造成小任务浪费，`brief` 不写模型。
   - **权限**：`swarm add` 没有独立权限参数，worker 统一继承工作区沙盒与命令审批策略；涉及联网或沙盒外命令（如 `node`、`gh`、`git push`）需提前配置常用命令前缀放行。
 - **Claude / Antigravity 任务会话指派本机 Codex**：
-  - **实施开发（可写沙盒）**：`codex exec -C <工作树绝对路径> -s workspace-write -m <开发模型> -c model_reasoning_effort=<档位> -o <结果文件> "<任务指令>"`；追加修改或打回修复沿用输出里的 `session id:`，运行 `codex exec resume <会话ID> -o <结果文件> "<追加指令>"`。
+  - **实施开发**：需在 linked worktree 提交推送、直连 GitHub 发 `[FIX-REPLY]` 或访问本机测试库/`/tmp` 时**不加 `-s workspace-write`**（指令中强制限定仅写当前工作树与 `/tmp`；仅纯本地改文件且由负责人代为提交推送时加 `-s workspace-write`）：`codex exec -C <工作树绝对路径> -m <开发模型> -c model_reasoning_effort=<档位> -o <结果文件> - < <指令文件>`；续接修复沿用 `session id:` 运行 `codex exec resume -o <结果文件> -- <会话ID> "$(cat <追加指令文件>)"`。
   - **独立主审**：需访问 GitHub API 发文/回读或在 `/tmp` 隔离复现时，**不加 `-s read-only`**，在指令中强制约束工作区零改动、临时文件仅写 `/tmp` 并完毕核对 `git status` 干净；纯本地不碰网络与 `/tmp` 的审查可加 `-s read-only`；一次性审查可加 `--ephemeral`。示例：`codex exec -C <工作树绝对路径> -m <审查模型> -c model_reasoning_effort=<档位> -o <结果文件> "<只读审查指令>"`。
 - **任务会话指派 `pi` 第三方只读快审（各侧通用，可选）**：在任务工作树目录运行 `pi -p --no-session --no-mcp --tools read,grep,find,ls --model <第三方模型> --thinking <档位> "<只读审查指令>"`，结果仅回传任务负责人作补充参考，不发 GitHub PR 阻断门禁。
 
