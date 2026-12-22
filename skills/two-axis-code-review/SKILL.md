@@ -7,12 +7,12 @@ description: "Review a local candidate or fixed change range against repository 
 
 Review the same candidate along two axes:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+- **Standards**: does the change conform to the repo's applicable standards?
+- **Spec**: does it faithfully implement the originating issue or spec?
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-Read the project’s [task sources](../../../docs/agents/issue-tracker.md) and [review parameters](../../../docs/agents/review.md). Keep the caller’s role, scope and stop point. Both agents work read-only. A developer’s self-review, even when the task owner dispatches the agents, cannot count as independent A/S review or L3 groups.
+Read the project’s [task sources](../../../docs/agents/issue-tracker.md) and [review parameters](../../../docs/agents/review.md). Keep the caller’s role, scope and stop point. Both agents work read-only. Neither agent can serve as the independent A/S reviewer or join that reviewer's investigation groups.
 
 ## Process
 
@@ -66,12 +66,12 @@ Freeze the candidate, including uncommitted contents, before dispatch. Give each
 
 Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. Use two distinct fresh contexts even for self-review (on Codex, `fork_turns="none"`). With one slot, run them in succession. Each agent investigates just its own axis and reports only to the caller. Neither may restart this skill or PR intake, publish, change state or assign formal IDs.
 
-If dispatch is unavailable or one agent fails, return the pinned evidence, results so far and the missing work. For self-review the task owner can dispatch the missing axis or both on the same snapshot and relay findings to the implementer. Until both report, label the review incomplete. The caller cannot stand in for a missing agent.
+If dispatch fails or an axis is missing, follow [dispatch recovery](references/dispatch-recovery.md). Until both report, mark the review incomplete. The caller cannot stand in for a missing agent.
 
 **Standards sub-agent prompt** should include:
 
 - The applicable diff commands and commit list, or the fixed evidence package and project citation rules.
-- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** and applicable project checks. Provide the actual text if the agent cannot read the sources.
+- The applicable standards from step 3 and project checks. Include the smell baseline for code. Provide the actual text if the agent cannot read the sources.
 - The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
 
 **Spec sub-agent prompt** should include:

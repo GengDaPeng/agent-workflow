@@ -340,7 +340,7 @@ function checkVerificationSection(sections) {
 }
 
 function checkDraftRule(level, draft) {
-  return level === 'B级' && draft ? ['B级不得使用 Review Draft；完成自查后直接创建 Ready PR。'] : [];
+  return level === 'B级' && draft ? ['B级不得使用 Review Draft。完成实施自审、语义等价核验和终验后直接创建 Ready PR。'] : [];
 }
 
 function checkContextArtifact(currentContext, parsedContext, level) {
