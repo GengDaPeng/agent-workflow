@@ -40,12 +40,12 @@ Start with the named project and path-specific rules. Search the repo for every 
 
 For code, verify uncertain framework behaviour against the installed version or official source. Include the [project code-quality checks](references/code-quality.md) and require a reachable consequence for each judgement call.
 
-The Standards axis for code also carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+The Standards axis for code also carries the **smell baseline** below: a fixed set of Fowler code smells (*Refactoring*, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
 - **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
 - **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
 
-Each smell reads _what it is_ → _how to fix_; match it against the diff:
+Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 - **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
 - **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
@@ -86,9 +86,9 @@ If the user confirms there is no spec, have the Spec agent record `no spec avail
 
 Check that both reports cover the same candidate and that the snapshot still holds. Recheck any claims affected by a change before using them on a newer version. Follow up on gaps and verify evidence before claiming coverage. A targeted repair check may reuse its own agent. A new full review requires two new contexts.
 
-When embedded, return both judgements in the caller’s format and leave formal findings and publication to the authorised lead. For a standalone review, present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+When embedded, return both judgements in the caller’s format and leave formal findings and publication to the authorised lead. For a standalone review, present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see *Why two axes*).
 
-End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+End with a one-line summary: total findings per axis, and the worst issue *within each axis* (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
 ## Why two axes
 
