@@ -1,28 +1,26 @@
 ---
 name: prototype
-description: Build a disposable experiment to resolve a design question about component integration, state transitions, interaction or UI alternatives.
+description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
 ---
 
 # Prototype
 
-A prototype earns its cost when an observation can change a decision. Name the question, the competing expectations and what would settle them. Choose the smallest experiment that preserves the condition in doubt. Stop once the evidence is sufficient or a missing condition prevents a meaningful conclusion.
+A prototype is **throwaway code that answers a question**. The question decides the shape.
 
-## Match the experiment to the uncertainty
+## Pick a branch
 
-- **Can the installed component do this?** Exercise its actual version and configuration at the relevant integration point. A small executable example often suffices. A mock of the disputed capability can only show how the surrounding code would react.
-- **Can this flow represent a difficult case?** Use the [logic and state guide](LOGIC.md) to make actions, decisions and resulting state observable.
-- **Can someone complete the task in this interface?** Use the [UI guide](UI.md) for real interactions and comparisons under matching conditions.
+Identify which question is being answered — from the user's prompt, the surrounding code, or by asking if the user is around:
 
-Honour a requested format, number of alternatives or review checkpoint. Ask when different interpretations would lead to materially different experiments and the original assignment cannot resolve them. Otherwise state the working assumption and proceed within scope.
+- **"Does this logic / state model feel right?"** → read [LOGIC.md](LOGIC.md).
+- **"What should this look like?"** → read [UI.md](UI.md).
 
-## Keep it safe to try and easy to judge
+The two branches produce very different artifacts — getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.
 
-Isolate the experiment from production paths, real mutations and unrelated work. Mark temporary artifacts clearly. Prefer synthetic data and resettable in-memory state. When persistence matters, use an authorised disposable store. Check restrictions on custom code, dependencies, external calls and cost before starting. A temporary branch cannot supply missing permission.
+## Rules that apply to both
 
-Keep setup proportional to the decision. Give a runnable entry point and make relevant inputs, actions and outcomes visible. Use focused checks where they can catch a misleading result. A working demo with the difficult transition stubbed out leaves the original question open.
-
-## Capture the answer
-
-Run the relevant case where possible. Report the observed result, conditions, limits and how to reproduce it. Separate a prediction from a run, a technical result from user preference and a recommendation from an approved decision. If the user needs to try the artifact, leave it accessible through that handoff. Record unresolved choices explicitly.
-
-Retain evidence in the authorised task record or handoff. Preserve prototype code only when requested or required, isolated from production. A branch, commit or issue update needs its own applicable authority. Remove only your disposable changes once they are no longer needed. Adoption follows the original decision and implementation rules, including the agreed design, tests and review. A successful experiment alone authorises none of those changes.
+1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious — but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.
+2. **Trivial to run.** A UI prototype starts from one command in the project's task runner — `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
+3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is *checking*, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE — wipe me" name.
+4. **Skip the polish.** No tests, no error handling beyond what makes the prototype *runnable*, no abstractions. The point is to learn something fast.
+5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
+6. **Capture the answer.** Report the question, observations and limits. In both guides, adoption and retention depend on the original assignment. Wait for the responsible party's decision and implementation authority before changing real code. If the user chooses to retain the prototype and authorises the Git write, commit it on a throwaway branch outside main. Link the evidence and verdict from the implementation issue when authorised.

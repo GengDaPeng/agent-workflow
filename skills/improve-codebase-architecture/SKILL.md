@@ -68,4 +68,4 @@ Side effects happen inline as decisions crystallize — call the Skill tool: `do
 - **Naming a deepened module after a concept not in the glossary?** Add the term to the glossary. Create the file lazily if it doesn't exist.
 - **Sharpening a fuzzy term during the conversation?** Update the glossary right there.
 - **User rejects the candidate with a load-bearing reason?** Offer to record it where the parameter file says decisions go (by default, an ADR) so future architecture reviews do not re-suggest it. Skip ephemeral reasons ("not worth it right now") and self-evident ones.
-- **Want to explore alternative interfaces for the deepened module?** Call the Skill tool: `codebase-design` and use its Design It Twice guidance to compare real trade-offs at the call site.
+- **Want to explore alternative interfaces for the deepened module?** Call the Skill tool: `codebase-design` and use its design-it-twice parallel sub-agent pattern.
