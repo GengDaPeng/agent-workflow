@@ -31,10 +31,15 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 先核实完整候选与必跑门禁。A/S 级无下游独立主审安排或另有本地深审要求时按项目专项路由，未命中时回退 `two-axis-code-review`。自审不能代替必需的独立复核。`zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
+   **采用默认的 A/S 级审查分工时，安装「交付」和「语义设计与审查」两组**，并确认实施会话能派生全新上下文的子代理。
+
+   - 实施方先用 `implement` 核实完整候选和必跑门禁。首轮交回前调用 `two-axis-code-review`，由两个全新的只读子代理分别查规范和原始需求。已有独立主审安排也要自审。B 级通常自查并提供机器可核实的等价证据。
+   - 独立主审另起上下文，默认用 `zong-heng-audit` 追查实际执行链和所有相关落点。审 PR 从 `pr-review` 进入。自审不能替代独立复核，专项方法按实际风险补充。
+
+   `zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
-   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
+   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance zong-heng-design zong-heng-audit map-semantic-units --agent claude-code codex -y
    ```
 
 2. 把 [`templates/`](templates/) 复制到仓库根，按项目填写：
@@ -82,7 +87,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `to-tickets` | 把明确目标拆成带父子与阻断关系的可执行票 |
 | `wayfinder` | 手动调用：把过大的想法拆成决策票地图，逐张解决 |
 | `improve-codebase-architecture` | 手动调用：找出可加深的模块，出 HTML 报告后逐个讨论 |
-| `two-axis-code-review` | 对同一候选分别核查规范与需求，按风险和隔离要求分组 |
+| `two-axis-code-review` | 实施方默认自审方法，两个全新上下文对同一候选分别核查规范与需求 |
 | `zong-heng-design` | 纵横设计：动手前定下系统应有的结构和行为，先证明该不该存在，再定谁说了算、一次执行怎么走 |
 | `zong-heng-audit` | 纵横审查：沿一次执行的因果链和同一事物的全部出现处，审语义与工程形状是否成立 |
 | `map-semantic-units` | 判断是否需要语义地图，维护适用的地图，交接或恢复任务契约 |

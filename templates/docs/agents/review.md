@@ -13,7 +13,7 @@
 | 设计稿与页面依据（`zong-heng-audit`） | `<界面规范、设计系统、页面规格的位置>` | 用户裁决、需求与规格、项目的界面规范 |
 | 走查账号（`zong-heng-audit`） | `<样例账号的来源或前缀>` | 样例数据里的真实账号 |
 | 产品效果确认（`zong-heng-audit`） | `<确认方与规则位置>` | 用户 |
-| 子代理模型（`zong-heng-audit`） | [model-routing.md](model-routing.md) | 沿用当前会话模型 |
+| 子代理模型（`two-axis-code-review`、`zong-heng-audit`） | [model-routing.md](model-routing.md) | 沿用当前会话模型，首轮分组各用全新上下文 |
 | 裁决请求格式（`zong-heng-audit`） | `<项目的裁决请求格式位置>` | 需要决定什么、已知事实与证据缺口、建议与理由、选择后的影响 |
 
 ## 审查红线（适用于首审 REVIEW 与复查 RECHECK）
