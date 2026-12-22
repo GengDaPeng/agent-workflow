@@ -31,10 +31,10 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   **采用默认的 A/S 级审查分工时，安装「交付」和「语义设计与审查」两组**，并确认实施会话能派生全新上下文的子代理。
+   **按实际改动配齐主审方法。** 审查系统行为、运行配置或界面时，同时安装「交付」和「语义设计与审查」两组。纯代理指令、数据治理规范、测试等按 `git.md` 配置相应专项。
 
-   - 实施方先用 `implement` 核实完整候选和必跑门禁。首轮交回前调用 `two-axis-code-review`，由两个全新的只读子代理分别查规范和原始需求。已有独立主审安排也要自审。B 级通常自查并提供机器可核实的等价证据。
-   - 独立主审另起上下文，默认用 `zong-heng-audit` 追查实际执行链和所有相关落点。审 PR 从 `pr-review` 进入。自审不能替代独立复核，专项方法按实际风险补充。
+   - 实施方用 `implement` 核实完整候选和必跑门禁。目标明确、做法确定的极小改动，负责人可亲自完成和自检，用户直接对接的小改动同理。其余 A/S 级首稿默认由 `two-axis-code-review` 分派两个全新只读上下文。实施方不能派发就带同一候选交负责人代派。B 级自查并提供机器可核实的等价证据。
+   - A/S 级始终另派独立主审，负责人亲自完成的极小改动也一样。审 PR 从 `pr-review` 进入。系统行为用 `zong-heng-audit`，纯专项直接由专项主审，混合改动按实际影响组合。
 
    `zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
@@ -106,6 +106,6 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
 ## 致谢
 
-`codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 由其 `code-review` 改造而来，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
+`codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 以其 [`code-review`](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/code-review/SKILL.md) 为基础适配项目取证与派发，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
 
 `git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-role`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units`、`data-governance` 是本仓库在多代理协作与工程治理实践中整理出的约定与规范。

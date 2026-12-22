@@ -1,42 +1,100 @@
 ---
 name: two-axis-code-review
-description: Review a local candidate or fixed change range against repository standards and the originating spec using two fresh subagents. Default A/S implementation self-review before first handoff.
+description: "Review a local candidate or fixed change range against repository standards and the originating spec. Run Standards and Spec in fresh parallel sub-agents. Use for full two-axis self-review or when explicitly requested. Follow project review routing for a PR."
 ---
 
 # Two-Axis Code Review
 
-Reach two separate judgements about the same candidate. **Standards** asks whether the engineering rules hold. **Spec** asks whether the change delivers the intended behaviour and stays within scope. A perfectly idiomatic withdrawal handler can still let the wrong teacher withdraw a request. A correct withdrawal can still duplicate a rule that must have a single owner.
+Review the same candidate along two axes:
 
-Work read-only. Preserve the caller's role and stop point. When the implementer calls this skill, both agents contribute to self-review. Neither can serve as the independent A/S lead or count toward a required L3 group.
+- **Standards**: does the code conform to this repo's documented coding standards?
+- **Spec**: does the code faithfully implement the originating issue / spec?
 
-## Fix the scope and evidence
+Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-Read [task sources](../../../docs/agents/issue-tracker.md) and [review parameters](../../../docs/agents/review.md) for project routing, standards and citation requirements. Use the defaults below where unspecified.
+Read the project’s [task sources](../../../docs/agents/issue-tracker.md) and [review parameters](../../../docs/agents/review.md). Keep the caller’s role, scope and stop point. Both agents work read-only. A developer’s self-review, even when the task owner dispatches the agents, cannot count as independent A/S review or L3 groups.
 
-- **Existing PR.** Reuse the upstream reviewer's fixed head, comparison range, task context and evidence. If the project routes PRs through a designated reviewer and this is a direct PR request, start there to fix live evidence. A recheck keeps its original findings and full repair delta. Do not restart upstream review from a delegated check.
-- **Fixed comparison.** Honour an explicit range, patch or single commit. For a branch comparison resolve both ends to commits and use `git diff <base>...<head>` and `git log <base>..<head> --oneline` with those IDs. Keep unrelated worktree changes out of fixed comparisons and PRs.
-- **Local candidate, even with a named base.** Inspect the whole task from its baseline through the working tree. For a branch base use `git diff --merge-base <base>`. For an exact starting commit use `git diff <commit>`. Check `git status --short --untracked-files=all`, `git diff --cached` and `git diff` to distinguish committed, staged and unstaged work. Read the contents of each in-scope file from `git ls-files --others --exclude-standard`. Separate pre-existing work.
+## Process
 
-Resolve ambiguities from the assignment and Git history before asking. An invalid reference, unknown boundary or empty scope cannot earn a pass. For uncommitted work, pause edits and pin the diff and new file contents for both agents. Recheck the snapshot when they return. If the candidate moves, identify the affected evidence and refresh it before claiming coverage of the new version.
+### 1. Pin the fixed point
 
-## Give each axis a fresh context
+Respect an explicit commit, branch, tag, range or patch. In an active implementation session recover the task baseline from the assignment and Git history. Ask if the boundary is still unclear.
 
-For every full review, launch **two distinct read-only subagents**, one for **Standards** and one for **Spec**. Start both with empty conversation history, including during self-review (on Codex use `fork_turns="none"`). Run in parallel when possible. With one slot, use two successive fresh agents. The caller cannot fill in for either axis.
+- **Local candidate, even with a named branch base.** The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`. For an exact starting commit use `git diff <commit>`. Check `git status --short --untracked-files=all`, `git diff --cached` and `git diff` for attribution. Read every in-scope untracked file. Exclude pre-existing work.
+- **Fixed range or PR.** Resolve both ends of a branch comparison and use `git diff <base>...<head>` and `git log <base>..<head> --oneline`. Honour a narrower supplied target. Reuse the PR reviewer’s fixed head, range and evidence. For a direct PR request, follow the project’s PR intake first. Keep local edits out of that snapshot. A delegated check never restarts PR intake.
 
-Give both agents the same fixed candidate, original task, applicable decisions and source locations, plus their assigned question. Use project model routing where configured. Share raw evidence, never the developer's or lead's conversation, rationale for the patch, expected verdict, previous judgements or the other agent's findings. Each agent investigates only its own axis and returns evidence and gaps to the caller. Axis agents must not recursively launch this skill, restart PR intake, publish or assign formal IDs.
+Resolve each supplied Git endpoint to a commit (`git rev-parse --verify '<ref>^{commit}'`). Stop before dispatch on a bad ref or genuinely empty scope. A local candidate counts if it has a tracked change **or** an in-scope untracked file, even when `git diff` is empty. For a fixed range, PR or patch, only its own contents count.
 
-If either agent cannot run or lacks the snapshot, obtain a fresh replacement or report the incomplete review. A targeted follow-up on a finding can go back to its original agent. A new full review always starts with two fresh contexts.
+### 2. Identify the spec source
 
-## Judge both axes
+Look for the originating spec, in this order:
 
-**Standards.** Start with named rules and configured entry points. Find applicable repository and path-specific instructions, including `CODING_STANDARDS.md` and `CONTRIBUTING.md` where present. For code, apply the [code-quality baseline](references/code-quality.md) with repository rules taking precedence. Resolve uncertain framework behaviour against the installed version or applicable official source. Cite the rule and changed location to the project's evidence standard. Distinguish a binding violation from a judgement call. For the latter, show who can encounter the problem and how. Avoid duplicating a finding already enforced by tooling.
+1. The user’s explicit spec or acceptance criteria and the current task contract. Follow the project’s source order and effective decisions.
+2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc. Follow intake issues to their current contract.
+3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+4. If nothing is found, ask the user where the spec is. The patch itself cannot supply a missing requirement.
 
-**Spec.** Use the explicit task or acceptance source, then follow the project's source order. Without configuration, trace the PR context or task contract, issue references in commits and the applicable current specification. Follow an intake issue to its effective contract and superseding decisions. Compare promised outcomes with the actual paths, including affected consumers outside the diff. Look for missing behaviour, unintended scope and a plausible implementation that produces the wrong outcome. Cite the requirement and a reachable case. The implementation cannot supply its own missing requirement.
+### 3. Identify the standards sources
 
-If an essential source is missing, report what that prevents you from deciding. Ask for its location only after checking available sources. If the user confirms there is no spec, record `no spec available` under Spec and still complete Standards. A gap on one axis cannot be cleared by the other's result.
+Start with the named project and path-specific rules. Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
 
-## Reconcile and hand back
+For code, verify uncertain framework behaviour against the installed version or official source. Include the [project code-quality checks](references/code-quality.md) and require a reachable consequence for each judgement call.
 
-Collect both contributions and check their versions against the candidate. Resolve overlaps against the source, check the joins and pursue missing evidence. If coverage remains incomplete, name the gap and withhold the affected conclusion.
+The Standards axis for code also carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
-Keep **Standards** and **Spec** distinguishable even when they point to the same hunk. In a standalone review use those headings and give each axis its scope, conclusion, finding count, most consequential issue if any, and supporting evidence. When called by another reviewer, return the two judgements in the caller's format. The lead owns formal identifiers, severity and any authorised publication.
+- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
+- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
+
+Each smell reads _what it is_ → _how to fix_; match it against the diff:
+
+- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it; if no honest name comes, the design's murky.
+- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
+- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
+- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
+- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
+- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
+- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
+- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
+- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it; inline back until a real need shows.
+- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
+- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
+- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+
+### 4. Spawn both sub-agents in parallel
+
+Freeze the candidate, including uncommitted contents, before dispatch. Give each agent the same snapshot, original task, effective decisions and source pointers. Follow project model routing. Keep conversation history, author explanations, prior judgements and the other axis’s findings out of both briefs.
+
+Issue both sub-agent calls together, in the foreground, and aggregate the reports they return. Use two distinct fresh contexts even for self-review (on Codex, `fork_turns="none"`). With one slot, run them in succession. Each agent investigates just its own axis and reports only to the caller. Neither may restart this skill or PR intake, publish, change state or assign formal IDs.
+
+If dispatch is unavailable or one agent fails, return the pinned evidence, results so far and the missing work. For self-review the task owner can dispatch the missing axis or both on the same snapshot and relay findings to the implementer. Until both report, label the review incomplete. The caller cannot stand in for a missing agent.
+
+**Standards sub-agent prompt** should include:
+
+- The applicable diff commands and commit list, or the fixed evidence package and project citation rules.
+- The list of standards-source files you found in step 3, **plus the smell baseline from step 3** and applicable project checks. Provide the actual text if the agent cannot read the sources.
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces."
+
+**Spec sub-agent prompt** should include:
+
+- The applicable diff commands and commit list, or the fixed evidence package.
+- The path or fetched contents of the spec and affected consumers to check, including those outside the diff.
+- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding."
+
+If the user confirms there is no spec, have the Spec agent record `no spec available` and state what cannot be judged. Standards cannot fill that gap.
+
+### 5. Aggregate
+
+Check that both reports cover the same candidate and that the snapshot still holds. Recheck any claims affected by a change before using them on a newer version. Follow up on gaps and verify evidence before claiming coverage. A targeted repair check may reuse its own agent. A new full review requires two new contexts.
+
+When embedded, return both judgements in the caller’s format and leave formal findings and publication to the authorised lead. For a standalone review, present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+
+End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+## Why two axes
+
+A change can pass one axis and fail the other:
+
+- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
+- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
+
+Reporting them separately stops one axis from masking the other.

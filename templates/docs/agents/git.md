@@ -11,8 +11,8 @@
 | PR 模板 | `.github/pull_request_template.md` | Summary、Context、Verification、Merge Danger 四段 |
 | 交付 Skill | `pr-delivery` | `pr-delivery` |
 | 评论身份行 | `评论者：<项目>-<模型ID>` | `评论者：<模型ID>` |
-| A/S 级审查分工 | 实施方首轮 `two-axis-code-review`，规范与需求各派一个全新上下文。另派独立主审用 `zong-heng-audit`，已有 PR 从 `pr-review` 进入 | 同左，纵横强度见 [review.md](review.md) |
-| 专项审查方法 | 按实际改动补充，数据治理、库表/指标口径/数据质量评审与隐私合规用 `data-governance`，代理指令用 `writing-for-agents`，测试读 `tdd` 的 `test-design`，说明性注释读 `two-axis-code-review` 的 `code-quality`（各项只留已装的 Skill） | 保持上述分工，引用单份参考不触发整轮审查 |
+| A/S 级审查分工 | 负责人或用户直接对接的极小改动可亲自自检，免派两轴。其余首稿默认 `two-axis-code-review`，实施方无法派发时由负责人代派。均另派独立主审，已有 PR 从 `pr-review` 进入 | 同左 |
+| 专项审查方法 | 系统行为、结构、数据读写、运行配置、设计稿与页面用 `zong-heng-audit`，强度见 [review.md](review.md)。代理指令用 `writing-for-agents`，数据治理规范用 `data-governance`，测试读 `tdd` 的 `test-design`，说明性注释读 `two-axis-code-review` 的 `code-quality`（各项只留已装的 Skill） | 按改动实质选主审方法，纯专项直接审，混合按影响组合，普通文档直接核对。自审按需取用依据，引用参考不触发整轮审查 |
 | 设计检查点 Skill | `zong-heng-design`，或项目自己的设计 Skill | 无，跳过设计检查点 |
 | 子代理模型 | [model-routing.md](model-routing.md) | — |
 | 修复轮次上限 | 常规逐项修复 3 轮；满 3 轮仍未收口时暂停逐条打补丁，由当前任务主代理跳出既有审查视角全局梳理并按需提交至多 1 次整顿版，再交第 4 轮全面复查（实施代理仅在明确整顿交接下承接该次修订）；第 4 轮仍未收口则立即硬停上报（即使项目允许主控单点特批，代理自主特批全周期至多 1 次且不可连批，耗尽须直报用户；向用户呈报时按实情给出结构性重置或“用户授权原 PR 原地收尾”选项，严禁为重置轮次计数器关闭原 PR 搬运代码重开新 PR） | 3 轮常规修复 + 第 4 轮整顿复查后代理硬停（详见 `task-closure`） |
