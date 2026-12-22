@@ -3,87 +3,40 @@ name: two-axis-code-review
 description: Review a change range from a fixed commit, branch, tag, or merge-base, or from an active implementation session, against repository standards and the originating spec.
 ---
 
-Two-axis review of a change range supplied directly or fixed by an upstream PR reviewer:
+# Two-Axis Code Review
 
-- **Standards** — does the code conform to this repo's documented coding standards?
-- **Spec** — does the code faithfully implement the originating issue / spec?
+Reach two separate judgements about the same candidate. **Standards** asks whether the engineering rules hold. **Spec** asks whether the change delivers the intended behaviour and stays within scope. A perfectly idiomatic withdrawal handler can still let the wrong teacher withdraw a request. A correct withdrawal can still duplicate a rule that must have a single owner.
 
-Dispatch Standards and Spec as separate parallel groups. Each axis can use as many sub-agents as its scope warrants. Keep their findings separate until aggregation.
+Work read-only. Preserve the caller's role and stop point. A developer can use both axes for local self-review. Formal A/S review requires a reviewer isolated from implementation, even for a small diff. Delegating part of a self-review does not confer independent review status.
 
-Before starting, read the project parameter files [`docs/agents/issue-tracker.md`](../../../docs/agents/issue-tracker.md) and [`docs/agents/review.md`](../../../docs/agents/review.md). They should provide:
+## Fix the scope and evidence
 
-- whether an existing PR first goes through an upstream reviewer that fixes its live evidence;
-- the task and spec sources for a change, in reading order;
-- the repository's standards entry points;
-- the evidence a finding needs when it cites a standard.
+Read [task sources](../../../docs/agents/issue-tracker.md) and [review parameters](../../../docs/agents/review.md) for project routing, standards and citation requirements. Use the defaults below where unspecified.
 
-Missing items use the defaults below.
+- **Existing PR.** Reuse the upstream reviewer's fixed head, comparison range, task context and evidence. If the project routes PRs through a designated reviewer and this is a direct PR request, start there to fix live evidence. A recheck keeps its original findings and full repair delta. Do not restart upstream review from a delegated check.
+- **Named base.** Resolve the base and head to commits. For a branch comparison use `git diff <base>...<head>` and `git log <base>..<head> --oneline` with those IDs. Honour an expressly supplied range, patch or single-commit target.
+- **Active implementation.** Recover the task baseline and inspect the entire candidate. Include task commits, index, unstaged changes and the contents of every in-scope untracked file. Use `git status --short --untracked-files=all` alongside the diffs. Separate pre-existing work. A clean unstaged diff alone tells you very little.
 
-## Process
+Resolve ambiguities from the assignment and Git history before asking. An invalid reference, unknown boundary or empty scope cannot earn a pass. Keep file contents tied to the snapshot, including local files that a commit ID cannot identify. If the candidate moves, identify the affected evidence and refresh it before claiming coverage of the new version.
 
-### 1. Identify the review boundary
+## Judge both axes
 
-If the target is an existing PR, the parameter files name an upstream reviewer for PRs, and that reviewer did not route this review here, call the Skill tool with that reviewer first to fix the PR's live evidence; review the diff it selects.
+**Standards.** Start with named rules and configured entry points. Find applicable repository and path-specific instructions, including `CODING_STANDARDS.md` and `CONTRIBUTING.md` where present. For code, apply the [code-quality baseline](references/code-quality.md) with repository rules taking precedence. Resolve uncertain framework behaviour against the installed version or applicable official source. Cite the rule and changed location to the project's evidence standard. Distinguish a binding violation from a judgement call. For the latter, show who can encounter the problem and how. Avoid duplicating a finding already enforced by tooling.
 
-Whatever the user said is the fixed point — a commit SHA, branch name, tag, `main`, `HEAD~5`, etc. If no fixed point was supplied and this review is invoked from the implementation session that made the change, infer the review boundary from that session and the current Git state. Include the complete current-task change: commits made during the task, staged and unstaged changes, and untracked files. Ask only when that boundary cannot be distinguished reliably from pre-existing work.
+**Spec.** Use the explicit task or acceptance source, then follow the project's source order. Without configuration, trace the PR context or task contract, issue references in commits and the applicable current specification. Follow an intake issue to its effective contract and superseding decisions. Compare promised outcomes with the actual paths, including affected consumers outside the diff. Look for missing behaviour, unintended scope and a plausible implementation that produces the wrong outcome. Cite the requirement and a reachable case. The implementation cannot supply its own missing requirement.
 
-Capture the review evidence once. With a fixed point, use `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base) and `git log <fixed-point>..HEAD --oneline`. In an active implementation session, capture the commit diff (if any), worktree diff, and `git status --short`; list and read every in-scope untracked file.
+If an essential source is missing, report what that prevents you from deciding. Ask for its location only after checking available sources. If the user confirms there is no spec, record `no spec available` under Spec and still complete Standards. A gap on one axis cannot be cleared by the other's result.
 
-Before going further, confirm any fixed point resolves (`git rev-parse <fixed-point>`) and the complete review evidence is non-empty. A bad ref or no in-scope committed, worktree, or untracked change should fail here — not inside two parallel sub-agents.
+## Decide whether to split
 
-### 2. Identify the spec source
+One reviewer can examine both axes separately for a bounded change. Reuse applicable evidence from other reviews, including execution traces from `zong-heng-audit`. Check its version and coverage, then draw each conclusion from its own sources.
 
-Look for the originating spec, in this order:
+Split when project rules require independent groups, a separate perspective is necessary or one context cannot cover the risks deeply. Preserve mandatory isolation and specialist groups, including any required L3 review. If required separation is unavailable, report the gap. Divide by genuinely independent responsibilities or failure paths. Keep a shared invariant and its consumers together or explicitly assign someone to check the join.
 
-1. A user-supplied spec path or explicit acceptance criteria.
-2. The task sources the tracker configuration names, in its order — for example a context fixed by an upstream PR reviewer, or the execution contract of the current task. Read the exact source it points to.
-3. Issue references in commit messages; use the issue body as intake context, then follow it to its current execution contract or spec pointer.
-4. A current formal spec matching the changed module or feature.
-5. If none exists, ask the user where the specification or acceptance source is. If the user confirms there is none, skip the **Spec** axis and report `no spec available`.
+Give each group the fixed snapshot, relevant original sources, scope and neighbouring obligations. Use fresh contexts for independent work. A self-review group may inherit implementation context. A targeted recheck may reuse its own eligible review context. Keep other groups' conclusions out of the brief. Groups return evidence and gaps only to the lead reviewer, without publishing, writing to the tracker or assigning formal finding IDs.
 
-### 3. Identify the standards sources
+## Reconcile and hand back
 
-Start with the standards sources named by the task, then the entry points in the review parameters. Search the repo for every file that documents how code should be written; when CODING_STANDARDS.md or CONTRIBUTING.md exists, it must be on the list. Use the affected paths to keep the smallest current standards set that can judge the diff.
+Collect every required contribution. Resolve overlaps against the source, check the joins and pursue missing evidence. If coverage remains incomplete, name the gap and withhold the affected conclusion.
 
-If framework behavior is not settled by those sources, verify it against the installed types / source or current official documentation. Report only a concrete consequence in changed code, not a generic departure from “best practice”.
-
-For every code review, the Standards axis also carries the baseline in [`references/code-quality.md`](references/code-quality.md). Repository rules override it, and each hit is a judgement call that must name a reachable consequence.
-
-### 4. Split bounded axis groups and spawn sub-agents
-
-For each axis, split only genuinely independent owner, lifecycle, risk, or diff groups. Keep one coherent group together when splitting would hide an invariant or end-to-end consequence; use multiple groups when one context cannot deeply cover the axis. File count alone neither creates nor limits groups.
-
-Every group gets its own sub-agent. Dispatch all groups in parallel when slots permit, otherwise in batches against the same review boundary. There is no numeric cap. All sub-agents return only to this review context; they do not publish user-facing conclusions, call tracker or task/document write tools, or assign formal finding identifiers.
-
-When this review is the developer's self-review inside the implementation session that made the change, sub-agents may inherit that conversation so they reuse its task and design context. In every other case, such as a user asking for a review of a range or an upstream reviewer routing here, start every sub-agent with a fresh context window rather than a copy of the current conversation, and fix its review boundary and necessary evidence before dispatch. Do not pass one axis's findings into another axis before aggregation. A targeted recheck may reuse the same axis's previous context so it can preserve the reviewed boundary and verify the specific repair.
-
-Give each group the fixed review version or diff, its scope, and source paths with relevant sections and versions. Agents with access to those files read the necessary content themselves and reuse material already available in their context. When a source is inaccessible, supply the needed excerpt or captured evidence with its provenance and version.
-
-**Standards sub-agent prompt** — include:
-
-- This group's bounded owner / risk / diff scope and the neighboring invariant it must not sever.
-- The standards-source pointers identified in step 3, plus the code-quality baseline when reviewing code.
-- The brief: "Report documented-standard violations and concrete engineering risks in this scope. Cite the rule or evidence to the level the review parameters require, quote the relevant hunk, and explain the reachable consequence. Distinguish hard violations from judgement calls; generic lenses do not prescribe a fix or override repository rules. Skip issues already enforced by tooling. Under 400 words."
-
-**Spec sub-agent prompt** — include:
-
-- This group's bounded requirement / owner / journey scope and the observable outcome it must preserve.
-- The spec-source pointers identified in step 2, or captured evidence when the source is inaccessible.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
-
-If the spec is missing, skip all Spec-axis groups and note this in the final report.
-
-### 5. Aggregate
-
-Wait for every required group. Within each axis, reconcile overlaps and coverage gaps without changing the axis's judgement; request a targeted continuation when a required group is incomplete. Present the reconciled results under `## Standards` and `## Spec`. Do **not** rerank one axis against the other (see *Why two axes*).
-
-Close with the number of findings and the worst issue, if any, within each axis.
-
-## Why two axes
-
-A change can pass one axis and fail the other:
-
-- Code that follows every standard but implements the wrong thing → **Standards pass, Spec fail.**
-- Code that does exactly what the issue asked but breaks the project's conventions → **Spec pass, Standards fail.**
-
-Reporting them separately stops one axis from masking the other.
+Keep **Standards** and **Spec** distinguishable even when they point to the same hunk. In a standalone review use those headings and give each axis its scope, conclusion, finding count, most consequential issue if any, and supporting evidence. When called by another reviewer, return the two judgements in the caller's format. The lead owns formal identifiers, severity and any authorised publication.

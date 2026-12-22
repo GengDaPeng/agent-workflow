@@ -1,22 +1,26 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Stress-test a plan, decision or idea with the user. Use for a requested grilling or a collaborative discussion of assumptions, trade-offs and unresolved choices.
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+# Grilling
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled — the questions you can ask *now* without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+Help the user reach a decision they can defend. Find the assumption most likely to change the plan, challenge it with a concrete case and give your own recommendation. A long interview can feel thorough while leaving the most consequential assumption untouched.
 
-Each question should be formatted like so:
+## Separate facts from choices
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+Recover the goal, prior decisions and current stopping point. Look up answerable facts in the project and other available sources. Check the affected call sites or actual behaviour when a decision depends on them. Investigate directly unless independent work would materially help and delegation is authorised. Say what remains uncertain and why it matters.
 
-➡️ <your recommended answer>
-```
+Give the user a coherent proposal to react to. Show who is affected, what happens in a real case and the strongest objection to your recommendation. Test the failure case as well as the intended path. A preference between two labels can conceal a disagreement about who may act or what happens after failure.
 
-Each round the user answers reshapes the tree — settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a *later* round, not this one.
+## Follow the dependency that matters
 
-Finding *facts* is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it — don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report — ask the rest of the frontier now. The *decisions* are the user's — put each to them and wait.
+Ask the most consequential ready question by default. Give a recommended answer and its cost. Show tightly coupled alternatives together when seeing them side by side helps the user choose. Keep dependent questions open until their premise is settled.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+For example, before asking which warning a teacher should see on a second save, establish whether that save may overwrite a colleague's change at all. If the current contract already forbids overwrites, use that fact. Ask about the remaining recovery choice only if it changes what the teacher can do.
+
+Use each reply to revise the recommendation and revisit affected assumptions. A question about your reasoning calls for an explanation. A counterexample may justify reopening an earlier decision. Distinguish the user's decisions, your recommendations and any provisional assumptions. Take delegated decisions within scope and wait on choices reserved to the user.
+
+## Know when to stop
+
+Stop when the current decision is clear enough for the next authorised step. Summarise what was settled, what could still change it and any unresolved choice that actually blocks progress. If nothing needs a user decision, give the conclusion directly. A discussion or agreement on direction does not grant permission to implement, publish or change formal records.

@@ -5,100 +5,33 @@ description: Design or improve module interfaces, find deepening opportunities, 
 
 # Codebase Design
 
-Design **deep modules** that put substantial behaviour behind a small, testable interface. Callers gain leverage and maintainers can make and verify changes in one place.
+Judge a design from the work it takes off real callers. Start with a call that is awkward to write or easy to get wrong. Trace a change to the rule it relies on. Where must someone remember the rule, edit code, handle failure and prove the change worked?
 
-## Glossary
+Consider `reserve(item, quantity)`. If every caller checks stock, acquires a lock and releases it on failure, a short signature buys little. If the module arbitrates competing requests and tells callers how to handle a conflict, the same signature shields them from real complexity. Check what happens when a caller retries after losing the response.
 
-Use the following terms consistently when discussing a design.
+## Shared vocabulary
 
-**Module** — anything with an interface and an implementation. Deliberately scale-agnostic: a function, class, package, or tier-spanning slice. *Avoid*: unit, component, service.
+Use these terms consistently when another skill asks for an architectural assessment. Use the project's own names for domain concepts.
 
-**Interface** — everything a caller must know to use the module correctly: the type signature, but also invariants, ordering constraints, error modes, required configuration, and performance characteristics. *Avoid*: API, signature (too narrow — they refer only to the type-level surface).
+- **Module** — anything with an interface and an implementation, from a function to a slice spanning several tiers.
+- **Interface** — everything a caller must know for correct use, including ordering, invariants, configuration, errors and relevant performance limits as well as types.
+- **Implementation** — how the module delivers the behaviour behind that interface.
+- **Seam** — a place where behaviour can vary without editing the code that uses it. Deciding where to put the seam is separate from choosing what sits behind it.
+- **Adapter** — a concrete way to satisfy the interface at a seam. Production storage and an in-memory substitute can play the same role with different guarantees.
+- **Depth** — how much behaviour a caller or test can rely on for the interface it has to learn. A **deep module** hides consequential decisions. A **shallow module** exposes most of the work. Counting lines or parameters misses both.
+- **Leverage** — the capability callers gain through that interface.
+- **Locality** — how well knowledge, changes and verification concentrate around the rule they serve.
 
-**Implementation** — the code inside a module. A Postgres repository and an in-memory fake can fill the same adapter role with very different amounts of code. Use **adapter** when discussing what plugs into a seam and **implementation** when discussing how it works.
+## Does the module earn its place?
 
-**Depth** — leverage at the interface: the amount of behaviour a caller (or test) can exercise per unit of interface they have to learn. A module is **deep** when a large amount of behaviour sits behind a small interface, **shallow** when the interface is nearly as complex as the implementation.
+**Deletion test.** Mentally inline or remove the layer. What breaks, and where does the complexity go? If all callers now need to coordinate retries, the module was doing useful work. If only a forwarding call disappears, consider removing it or using an existing component directly. Check for obligations such as compatibility and error translation before declaring a wrapper redundant.
 
-**Seam** *(Michael Feathers)* — a place where you can alter behaviour without editing in that place; the *location* at which a module's interface lives. Where to put the seam is its own design decision, distinct from what goes behind it. *Avoid*: boundary (overloaded with DDD's bounded context).
+**Adapter test.** Name the variation that warrants the seam. A real production dependency and a faithful test substitute may justify one. A second hypothetical implementation alone buys little. Keep internal seams private when callers have no decision to make there.
 
-**Adapter** — a concrete thing that satisfies an interface at a seam. Describes *role* (what slot it fills), not substance (what's inside).
+**Interface as test surface.** Show how a caller observes success, refusal and recovery through the public operation. Make policy testable independently where useful. Keep proof of effects at the real integration point when correctness depends on storage, timing or transport. Use [Deepening](DEEPENING.md) to judge dependencies and existing tests.
 
-**Leverage** — what callers get from depth: more capability per unit of interface they learn. One implementation pays back across N call sites and M tests.
+## What would change?
 
-**Locality** — what maintainers get from depth. Knowledge, changes, bugs, and verification concentrate in one place, so a fix there reaches every caller.
+Compare the current call and proposed call under the same normal case, failure and representative change. Identify which responsibility actually moves, what knowledge disappears from callers and any new coupling or cost. A rule that still has to be edited in every caller has gained little locality. Keep the existing structure when the alternative buys no meaningful improvement.
 
-## Deep vs shallow
-
-With a **deep module**, the caller learns a small interface and the module handles the complexity behind it:
-
-```
-┌─────────────────────┐
-│   Small Interface   │  ← Few methods, simple params
-├─────────────────────┤
-│                     │
-│  Deep Implementation│  ← Complex logic hidden
-│                     │
-└─────────────────────┘
-```
-
-With a **shallow module**, the caller still has to understand nearly every step:
-
-```
-┌─────────────────────────────────┐
-│       Large Interface           │  ← Many methods, complex params
-├─────────────────────────────────┤
-│  Thin Implementation            │  ← Just passes through
-└─────────────────────────────────┘
-```
-
-Consider `reserve(item, quantity)`. If the module handles stock checks and conflicting reservations, every caller gets that behaviour through one operation. If each caller still has to check stock, acquire a lock and release it on failure, a short signature hides very little. Ask which methods, parameters or ordering rules the module could take off the caller’s hands.
-
-## Principles
-
-- **Depth is a property of the interface, not the implementation.** A deep module can be internally composed of small, mockable, swappable parts — they just aren't part of the interface. A module can have **internal seams** (private to its implementation, used by its own tests) as well as the **external seam** at its interface.
-- **The deletion test.** Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep.
-- **The interface is the test surface.** Callers and tests cross the same seam. If you want to test *past* the interface, the module is probably the wrong shape.
-- **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a seam unless something actually varies across it.
-
-## Designing for testability
-
-1. **Accept dependencies, don't create them.**
-
-   ```typescript
-   // Testable
-   function processOrder(order, paymentGateway) {}
-
-   // Hard to test
-   function processOrder(order) {
-     const gateway = new StripeGateway();
-   }
-   ```
-
-2. **Return results, don't produce side effects.**
-
-   ```typescript
-   // Testable
-   function calculateDiscount(cart): Discount {}
-
-   // Hard to test
-   function applyDiscount(cart): void {
-     cart.total -= discount;
-   }
-   ```
-
-3. **Keep the surface small.** Fewer entry points leave fewer distinct operations to test. Simpler parameters reduce setup.
-
-## Relationships
-
-A **Module** presents one **Interface** to callers and tests. An **Adapter** satisfies that interface at a **Seam**. Measure **Depth** by the **Leverage** the interface gives callers and look for its effect on **Locality** when a maintainer changes the behaviour.
-
-## Rejected framings
-
-- **Depth as ratio of implementation-lines to interface-lines** (Ousterhout): rewards padding the implementation. We use depth-as-leverage instead.
-- **"Interface" as the TypeScript `interface` keyword or a class's public methods**: too narrow — interface here includes every fact a caller must know.
-- **"Boundary"**: overloaded with DDD's bounded context. Say **seam** or **interface**.
-
-## Going deeper
-
-- **Deepening a cluster given its dependencies** — see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
-- **Exploring alternative interfaces** — see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+Use [Design It Twice](DESIGN-IT-TWICE.md) for a consequential trade-off or an explicit request for alternatives. When only one option fits, explain the decisive constraint and the evidence behind it. Respect the original assignment. Recommending an improvement grants no authority to implement it.
