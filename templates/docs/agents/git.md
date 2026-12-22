@@ -11,7 +11,7 @@
 | PR 模板 | `.github/pull_request_template.md` | Summary、Context、Verification、Merge Danger 四段 |
 | 交付 Skill | `pr-delivery` | `pr-delivery` |
 | 评论身份行 | `评论者：<项目>-<模型ID>` | `评论者：<模型ID>` |
-| A/S 级审查分工 | 负责人或用户直接对接的极小改动可亲自自检，免派两轴。其余首稿默认 `two-axis-code-review`，实施方无法派发时由负责人代派。均另派独立主审，已有 PR 从 `pr-review` 进入 | 同左 |
+| A/S 级审查分工 | 负责人亲自实施时自行核对规范和需求。委派实施的首稿执行 `two-axis-code-review`，实施方无法派发时由负责人代派。两种情况均另派独立主审，已有 PR 从 `pr-review` 进入 | 同左 |
 | 专项审查方法 | 系统行为、结构、数据读写、运行配置、设计稿与页面用 `zong-heng-audit`，强度见 [review.md](review.md)。代理指令用 `writing-for-agents`，数据治理规范用 `data-governance`，测试读 `tdd` 的 `test-design`，说明性注释读 `two-axis-code-review` 的 `code-quality`（各项只留已装的 Skill） | 按改动实质选主审方法，纯专项直接审，混合按影响组合，普通文档直接核对。自审按需取用依据，引用参考不触发整轮审查 |
 | 设计检查点 Skill | `zong-heng-design`，或项目自己的设计 Skill | 无，跳过设计检查点 |
 | 子代理模型 | [model-routing.md](model-routing.md) | — |
