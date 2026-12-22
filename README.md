@@ -31,14 +31,14 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 的自审按项目专项审查路由（默认回退 `two-axis-code-review`）。`zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
+   `implement` 先核实完整候选与必跑门禁。A/S 级无下游独立主审安排或另有本地深审要求时按项目专项路由，未命中时回退 `two-axis-code-review`。自审不能代替必需的独立复核。`zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
    DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
    ```
 
 2. 把 [`templates/`](templates/) 复制到仓库根，按项目填写：
-   - `docs/agents/*.md`：只复制上表里已装 Skill 用到的。不需要的行删掉，Skill 按“缺省”列执行；行末括号标了某个 Skill 的，没装那个 Skill 就删掉该行。`model-routing.md` 是可选的多侧子代理模型与派发约定表，`git.md`、`control.md`、`review.md` 的“子代理模型”行指向它。
+   - `docs/agents/*.md`：只复制上表里已装 Skill 用到的。不需要的行删掉，Skill 按“缺省”列执行；行末括号标了某个 Skill 的，所列 Skill 都没装时才删掉该行。`model-routing.md` 是可选的多侧子代理模型与派发约定表，`git.md`、`control.md`、`review.md` 的“子代理模型”行指向它。
    - `GEMINI.md`：可选的 Antigravity（Gemini 侧）客户端协作入口模板（分工、交付流、负责人把关与 3+1 熔断边界），按项目引用自身规范后使用。
    - `.agents/project.json`：共享脚本读的机器参数，字段见下节；`commentIdentityPrefix` 要与 `git.md` 的评论身份行一致。没有自己的 Ready 门禁就删掉 `readyCheck`，用共享的轻量检查。
    - `.github/pull_request_template.md`：`pr-body-check.js` 校验的四段。
@@ -85,7 +85,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `two-axis-code-review` | 按规范与需求两条轴审查一段改动 |
 | `zong-heng-design` | 纵横设计：动手前定下系统应有的结构和行为，先证明该不该存在，再定谁说了算、一次执行怎么走 |
 | `zong-heng-audit` | 纵横审查：沿一次执行的因果链和同一事物的全部出现处，审语义与工程形状是否成立 |
-| `map-semantic-units` | 建立或恢复一次语义改动的工作地图，设计、实现、测试、审查共用 |
+| `map-semantic-units` | 判断是否需要语义地图，维护适用的地图，交接或恢复任务契约 |
 | `pr-review` | 审查或诊断 live PR 的 current head；REVIEW / FIX-REPLY / RECHECK 评论协议 |
 | `pr-delivery` | 创建或更新 PR、写正文、等 CI、修交付门禁、转 Ready |
 | `implement` | 按任务实现或修复，处理审查发现并发 FIX-REPLY |

@@ -9,10 +9,10 @@ If the next similar task followed this example, what would become harder to chan
 A task is complete (and passes Task Owner acceptance) only when all five criteria hold:
 
 1. **Goal & scope alignment**: evidence bound to the delivered version proves every clause of the task proposition within agreed scope; every established out-of-scope problem has a durable reference and the non-proof boundary is explicit.
-2. **Design fidelity & principle alignment**: rules, workflows, and UI specified by the task card, specs, or approved designs are delivered faithfully (with real-runtime UI checks where required by project parameters). Uncodified details, omitted pieces, and edge handling align with the system's core design goals and principles, frontline user commonsense, and project-configured mainstream benchmarks; whenever a design gap fails those principles, diverges sharply from commonsense, or has a clearly better and simpler alternative, pause the affected part and escalate upward with concise options.
-3. **Ruling & self-decision compliance**: disclosure is not justification—uncodified minor adjustments (self-decision / implicit-adjustment list) and newly added behavioral branches must both stay strictly outside the project's controller and user ruling gates **and** uphold clean target-state modeling (never weakening production schemas, types, or required invariants merely to avoid updating test fixtures or callers, nor using deterministic heuristics to guess natural-language intent); any change crossing a ruling gate, masking a structural deadlock, or requiring invented business rules/patch algorithms to reach `0 MUST` must pause and escalate rather than enter the self-decision list.
-4. **Minimal mechanism & footprint health**: core facts remain single-owner with justified mechanisms only; review core-area net diff and newly added mechanisms—any net expansion on a slimming/refactoring task, or any task reaching three or more review rounds, accounts for each added block's necessity or prunes it before declaring `DONE`.
-5. **Verification & review closure**: required verification and independent review pass on the delivered version, all `FIX_CURRENT` items and required decisions are closed, and fixes address real reachable root causes.
+2. **Design fidelity & principle alignment**: use the currently effective requirements and approved design, including superseding decisions. Check workflows and UI against actual user scenarios and applicable project benchmarks. A counterexample that defeats a required outcome blocks acceptance. Offer improvements to a valid solution separately. A missed exploratory target is not a failed requirement unless the agreement made it binding.
+3. **Ruling & self-decision compliance**: check both authority and quality. Trace approved changes to the original decision. Inspect consequential unprescribed choices and new branches for unnecessary user burden, weakened schemas or types to fit tests, invented rules, and deterministic guesses at natural-language intent. Disclosure cannot cure an unauthorized choice. Use [the decision rules](../SKILL.md#when-the-evidence-challenges-a-decision) when a boundary must change.
+4. **Minimal mechanism & footprint health**: keep one owner per core fact. Check the core-area net diff and new mechanisms. Account for each added block or prune it when a slimming or refactoring task grows, or when a task reaches three or more review rounds. Judge what the change costs and protects. A shorter diff can hide work moved to callers or a lost safeguard. Keep explicit size constraints binding.
+5. **Verification & review closure**: required checks and independent review pass on the delivered version. All `FIX_CURRENT` items and required decisions are closed, and fixes address reachable root causes. Verify the promised end state across components. Separate local passes cannot establish an untested integration. Confirm the agreed deliverable actually reached its destination before reporting delivery.
 
 A parent goal is complete only when:
 
@@ -21,7 +21,7 @@ A parent goal is complete only when:
 - the combined system reaches the promised observable outcome;
 - deferred work is durably tracked and does not contradict the claimed outcome.
 
-Start at `NOT_DONE`. Report `DONE` only when the applicable evidence above is complete.
+After handoff or compaction, recover the original requirements, approvals, delivered version, evidence and applicable review history before deciding. A summary or green status can help locate evidence. Start at `NOT_DONE`. Report `DONE` only when the applicable evidence above is complete.
 
 ## Repair-loop stop
 
@@ -41,4 +41,6 @@ Continue any other authorized, independent work; when none remains, report the e
 
 ## Report
 
-For task acceptance/closeout, record `DONE` or `NOT_DONE` together with objective facts only: delivered-version evidence, core-area net diff and newly added mechanisms (with justification when a slimming task grew or reached ≥3 review rounds), out-of-ruling-gate self-decisions (omit if none), unresolved items, and the non-proof boundary. For parent closeout, also return clause-to-child evidence coverage, the integration result, and durable deferred work.
+Record `DONE` or `NOT_DONE` with delivered-version evidence, core-area net diff, added mechanisms and the justification required by criterion 4. Reference approved changes. Include material self-decisions with reasons and effects, unresolved items and the non-proof boundary. For parent closeout, give clause-to-child coverage, the integration result and durable deferred work.
+
+Keep conclusions as narrow as the evidence. If the only verified result is a draft, report where it is and what remains for delivery. When the draft itself was the requested outcome, judge that outcome without inventing another stage.
