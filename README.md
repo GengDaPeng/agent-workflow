@@ -35,7 +35,8 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
    - 整项任务的代码和配套测试，新增与删除合计不超过 50 行由负责人亲自完成，超过 50 行必须委派。起草方案或规范不按篇幅派发。
    - 实施方用 `implement` 核实完整候选和必跑门禁。所有首稿默认用 `two-axis-code-review`，两个全新只读子代理分别核对规范和需求。常规修复定向复核。
-   - B 级提供机器可核实的语义等价依据。A/S 级另派独立主审，审 PR 从 `pr-review` 进入。主审按实际影响选方法，纯专项直接审。系统影响用 `zong-heng-audit`，默认另派两个全新只读子代理，纵向、横向各一个，按覆盖需要增派。
+   - B 级提供机器可核实的语义等价依据。A/S 级另派独立主审，审 PR 从 `pr-review` 进入。
+     纯专项直接审。系统影响用 `zong-heng-audit`，纵横两向都要查全，独立主审自主决定是否派发子代理及如何分工。
 
    `zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
