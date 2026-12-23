@@ -12,6 +12,10 @@ A task is complete (and passes Task Owner acceptance) only when all five criteri
 2. **Design fidelity & principle alignment**: use the currently effective requirements and approved design, including superseding decisions. Check workflows and UI against actual user scenarios and applicable project benchmarks. A counterexample that defeats a required outcome blocks acceptance. Offer improvements to a valid solution separately. A missed exploratory target is not a failed requirement unless the agreement made it binding.
 3. **Ruling & self-decision compliance**: check both authority and quality. Trace approved changes to the original decision. Inspect consequential unprescribed choices and new branches for unnecessary user burden, weakened schemas or types to fit tests, invented rules, and deterministic guesses at natural-language intent. Disclosure cannot cure an unauthorized choice. Use [the decision rules](../SKILL.md#when-the-evidence-challenges-a-decision) when a boundary must change.
 4. **Minimal mechanism & footprint health**: keep one owner per core fact. Check the core-area net diff and new mechanisms. Account for each added block or prune it when a slimming or refactoring task grows, or when a task reaches three or more review rounds. Judge what the change costs and protects. A shorter diff can hide work moved to callers or a lost safeguard. Keep explicit size constraints binding.
+   Include the affected tests in that judgment. Check what new failures they
+   catch, whether any now guard only retired behavior, and what extra work
+   unrelated changes will trigger in CI. Justify material increases in
+   recurring cost with the protection they provide.
 5. **Verification & review closure**: required checks and independent review pass on the delivered version. All `FIX_CURRENT` items and required decisions are closed, and fixes address reachable root causes. Verify the promised end state across components. Separate local passes cannot establish an untested integration. Confirm the agreed deliverable actually reached its destination before reporting delivery.
 
 A parent goal is complete only when:
