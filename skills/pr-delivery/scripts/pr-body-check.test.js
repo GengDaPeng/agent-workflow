@@ -62,7 +62,7 @@ test('必需段落、Merge Danger、Verification 与 TODO 按固定顺序报错'
 
 test('B级不得 Draft，A级可以；缺少已校验 Context artifact 时报错', () => {
   const bBody = body({ context: `- Source: task-card\n- Task: ${TASK_URL}\n- 分级：B级` });
-  assert.deepEqual(check(bBody, { draft: true }), ['B级不得使用 Review Draft；完成自查后直接创建 Ready PR。']);
+  assert.deepEqual(check(bBody, { draft: true }), ['B级不得使用 Review Draft。完成实施自审、语义等价核验和终验后直接创建 Ready PR。']);
   assert.deepEqual(check(body(), { draft: true }), []);
   assert.deepEqual(checkPrBody({ body: body(), repository: REPO }).errors, ['缺少已校验的 PR Context artifact。']);
 });

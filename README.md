@@ -12,6 +12,8 @@
 
 Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数文件缺的项按 Skill 默认值执行。
 
+公开仓库只保留可复用的方法和通用示例。含私有项目细节的方案、评审与运行记录保存在授权范围内。提交前同时检查文件内容、提交说明和 PR 正文。
+
 ## 接入
 
 需要 Node 18 以上和已登录的 `gh`。
@@ -31,14 +33,21 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
    | 单独 | `test-audit`（会调用 `tdd`） | `testing.md` |
    | 单独 | `github-discussion` | 无 |
 
-   `implement` 的自审按项目专项审查路由（默认回退 `two-axis-code-review`）。`zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；设计里的技术取舍交给谁，它读 `git.md` 的“责任方”；它们的工作地图由 `map-semantic-units` 提供。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
+   **按实际改动配齐主审方法。** 审查系统行为、运行配置或界面时，同时安装「交付」和「语义设计与审查」两组。纯代理指令、数据治理规范、测试等按 `git.md` 配置相应专项。
+
+   - 按整项任务的生产代码和非测试脚本统计新增与删除行数，合计不超过 50 行由负责人亲自完成，超过 50 行必须委派。测试代码不计入。起草方案或规范不按篇幅派发。
+   - 实施方用 `implement` 核实完整候选和必跑门禁。所有首稿默认用 `two-axis-code-review`，两个全新只读子代理分别核对规范和需求。常规修复定向复核。
+   - B 级提供机器可核实的语义等价依据。A/S 级另派独立主审，审 PR 从 `pr-review` 进入。
+     纯专项直接审。系统影响用 `zong-heng-audit`，纵横两向都要查全，独立主审自主决定是否派发子代理及如何分工。
+
+   `zong-heng-design` 的反例探针调用 `zong-heng-audit` 的失败反例，两者要一起装；技术取舍按现有授权和 `git.md` 的“责任方”处理。`map-semantic-units` 按项目规则和实际影响判断是否建图，未装语义组的项目沿用本项目已有契约。`zong-heng-audit` 发现项的处置与评论格式用 `task-closure`、`pr-review`，验证设计用 `tdd`。`project-role` 主控的前置分流与重拆在安装了“Issue 分流与拆票”组或“探索”组时联动对应 Skill，未安装时走内置缺省回退。`pr-review` 的脚本 require `pr-delivery`；装了 `project-role` 时还会顺带校验任务卡。`data-governance` 默认随交付组安装，自包含（不依赖 `docs/agents/` 参数文件，按需启用三轴外挂并附零依赖只读 Python 核验脚本）。锁检查脚本在 `git-workflow` 里。
 
    ```bash
-   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance --agent claude-code codex -y
+   DISABLE_TELEMETRY=1 npx skills@1.7.6 add GengDaPeng/agent-workflow --skill git-workflow implement pr-delivery pr-review task-closure tdd diagnosing-bugs two-axis-code-review data-governance zong-heng-design zong-heng-audit map-semantic-units --agent claude-code codex -y
    ```
 
 2. 把 [`templates/`](templates/) 复制到仓库根，按项目填写：
-   - `docs/agents/*.md`：只复制上表里已装 Skill 用到的。不需要的行删掉，Skill 按“缺省”列执行；行末括号标了某个 Skill 的，没装那个 Skill 就删掉该行。`model-routing.md` 是可选的多侧子代理模型与派发约定表，`git.md`、`control.md`、`review.md` 的“子代理模型”行指向它。
+   - `docs/agents/*.md`：只复制上表里已装 Skill 用到的。不需要的行删掉，Skill 按“缺省”列执行；行末括号标了某个 Skill 的，所列 Skill 都没装时才删掉该行。`model-routing.md` 是可选的多侧子代理模型与派发约定表，`git.md`、`control.md`、`review.md` 的“子代理模型”行指向它。
    - `GEMINI.md`：可选的 Antigravity（Gemini 侧）客户端协作入口模板（分工、交付流、负责人把关与 3+1 熔断边界），按项目引用自身规范后使用。
    - `.agents/project.json`：共享脚本读的机器参数，字段见下节；`commentIdentityPrefix` 要与 `git.md` 的评论身份行一致。没有自己的 Ready 门禁就删掉 `readyCheck`，用共享的轻量检查。
    - `.github/pull_request_template.md`：`pr-body-check.js` 校验的四段。
@@ -82,10 +91,10 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 | `to-tickets` | 把明确目标拆成带父子与阻断关系的可执行票 |
 | `wayfinder` | 手动调用：把过大的想法拆成决策票地图，逐张解决 |
 | `improve-codebase-architecture` | 手动调用：找出可加深的模块，出 HTML 报告后逐个讨论 |
-| `two-axis-code-review` | 按规范与需求两条轴审查一段改动 |
+| `two-axis-code-review` | 实施方默认自审方法，两个全新上下文对同一候选分别核查规范与需求 |
 | `zong-heng-design` | 纵横设计：动手前定下系统应有的结构和行为，先证明该不该存在，再定谁说了算、一次执行怎么走 |
 | `zong-heng-audit` | 纵横审查：沿一次执行的因果链和同一事物的全部出现处，审语义与工程形状是否成立 |
-| `map-semantic-units` | 建立或恢复一次语义改动的工作地图，设计、实现、测试、审查共用 |
+| `map-semantic-units` | 判断是否需要语义地图，维护适用的地图，交接或恢复任务契约 |
 | `pr-review` | 审查或诊断 live PR 的 current head；REVIEW / FIX-REPLY / RECHECK 评论协议 |
 | `pr-delivery` | 创建或更新 PR、写正文、等 CI、修交付门禁、转 Ready |
 | `implement` | 按任务实现或修复，处理审查发现并发 FIX-REPLY |
@@ -101,6 +110,6 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
 ## 致谢
 
-`codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 由其 `code-review` 改造而来，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
+`codebase-design`、`diagnosing-bugs`、`domain-modeling`、`tdd`、`wait-what`、`writing-for-agents`、`triage`、`to-tickets`、`wayfinder`、`improve-codebase-architecture`、`grilling`、`research`、`prototype` 派生自 [mattpocock/skills](https://github.com/mattpocock/skills)（MIT，许可见 [LICENSE.matt-pocock](LICENSE.matt-pocock)）；`two-axis-code-review` 以其 [`code-review`](https://github.com/mattpocock/skills/blob/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/code-review/SKILL.md) 为基础适配项目取证与派发，`implement` 以其 `implement` 为骨架，`pr-delivery` 的 PR 正文写法改编自其 `pr`。`pr` 中 Summary 的视图清单出自 [Dex Horthy](https://github.com/dexhorthy) 的 [`show-me`](https://github.com/humanlayer/humanlayer)。
 
 `git-workflow`、`pr-review`、`pr-delivery`、`task-closure`、`agent-message`、`project-role`、`test-audit`、`github-discussion`、`zong-heng-design`、`zong-heng-audit`、`map-semantic-units`、`data-governance` 是本仓库在多代理协作与工程治理实践中整理出的约定与规范。

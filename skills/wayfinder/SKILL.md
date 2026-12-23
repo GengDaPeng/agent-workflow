@@ -8,7 +8,7 @@ Use a **shared map** on the repository’s issue tracker when an idea is too lar
 
 ## Plan, don't do
 
-By default, the map is complete when the decisions needed to reach the destination have been made. When the next step is implementation, hand it off. Include execution in the map only if the effort’s **Notes** explicitly call for it.
+The map is complete only when the decisions needed to reach the destination have been made and **Not yet specified** is empty. When the next step is implementation, hand it off. Include execution in the map only if the effort’s **Notes** explicitly call for it and the assignment authorises it.
 
 ## Refer by name
 
@@ -45,9 +45,9 @@ The whole map at low resolution, loaded once per session. Open tickets are **not
 
 ## Decisions so far
 
-<!-- the index — one line per closed ticket: enough to judge relevance, then zoom the link for the detail the ticket holds -->
+<!-- One line per settled decision. Link supporting research from the decision ticket. -->
 
-- [<closed ticket title>](link) — <one-line gist of the answer>
+- [<decision ticket title>](link) — <one-line gist of the decision>
 
 ## Not yet specified
 
@@ -80,8 +80,8 @@ The answer isn't part of the body — it's recorded on resolution (see [Work thr
 
 An **AFK** ticket can be resolved by the agent alone. A **HITL** ticket requires a live exchange with the human. In particular, a grilling agent must wait for the human’s answers.
 
-- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a **subagent** with a fresh context window that calls the Skill tool: `research`. Use when knowledge outside the current working directory is required.
-- **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to — an outline, a rough take, a stub, or UI/logic code, by calling the Skill tool: `prototype`. Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
+- **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a **subagent** with a fresh context window that calls the Skill tool: `research`. Each research ticket blocks a `wayfinder:grilling` ticket where the user considers the findings and decides what to adopt. Closing the research ticket establishes the evidence only.
+- **Prototype** (HITL): Call the Skill tool: `prototype` when the question is how something should look or behave. Link the prototype as an asset.
 - **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for `grilling` and `domain-modeling`.
 - **Task** (HITL or AFK): Use this for work required to unblock a decision, such as provisioning access to evaluate an API. The agent does it when possible. If a human must act, provide a precise checklist. Record what was done and the facts later tickets need, such as credentials location, URLs or row counts.
 
@@ -110,7 +110,7 @@ User invokes with a loose idea.
 1. **Name the destination.** Call the Skill tool twice, for `grilling` and `domain-modeling`, to pin down what this map is finding its way to — the spec, decision, or change. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill breadth-first across the effort to identify open decisions and which can be taken now. If the route is clear and fits one session, stop and ask the user how they want to proceed.
 3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
-4. **Create the questions you can specify** as child issues. Wire blockers and cross-references in a second pass using real issue IDs. An invented `#<n>` can link to an unrelated issue.
+4. **Create the questions you can specify** as child issues. Wire blockers and cross-references in a second pass using real issue IDs. An invented `#<n>` can link to an unrelated issue. For each research ticket, create or reuse the dependent grilling ticket and verify the blocking relation.
 5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool: `research`, to resolve it in parallel, capturing its findings on an independent child branch created from the parent Wayfinder branch in its own worktree.
 6. **Integrate before closing.** Merge each subagent's committed findings into the parent Wayfinder branch before closing its ticket, then point the ticket's context pointer at the exact integrated commit.
 7. **Clean the child.** After the resolution comment and ticket closure, verify the child worktree is clean and its commit is reachable from the parent, then remove the Research child worktree and its dedicated local or remote branch. Ask the user before removing them unless the git parameters exempt this cleanup from confirmation. Never remove the parent Wayfinder worktree or branch here.
@@ -121,9 +121,9 @@ User invokes with a loose idea.
 The user supplies a map URL or number and may name a ticket.
 
 1. Load the **map** — the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
+2. If the user named a ticket, check its claim and blockers before proceeding. Otherwise take the first frontier ticket in order. **Claim it** before work. If the frontier is empty, check for blocked or claimed work and inspect **Not yet specified**. Ask the user how to turn remaining uncertainties into tickets before declaring the map complete.
 3. Use the `wayfinder:<type>` label to select the method (see [Ticket Types](#ticket-types)). Read related or closed tickets as needed and call the skills named in `## Notes`. If in doubt, call the Skill tool twice, for `grilling` and `domain-modeling`.
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
+4. Post the answer as a **resolution comment** and **close** the issue. Keep research findings and the integrated commit on the research ticket. When a decision is settled, put its linked title and gist under the map's `## Decisions so far` heading. Link the supporting research from the decision ticket.
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals a ticket — this one or another — sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.

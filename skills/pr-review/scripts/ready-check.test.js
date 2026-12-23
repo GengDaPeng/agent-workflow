@@ -39,7 +39,7 @@ test('缺分级或分级无法识别时失败，不跳过复核检查', () => {
 test('--allow-draft 只放行 A/S 草稿；B级草稿仍拒绝', () => {
   assert.deepEqual(run({ isDraft: true }, { allowDraft: true }), []);
   const bDraft = run({ body: body('B级'), isDraft: true }, { allowDraft: true });
-  assert.deepEqual(bDraft, ['B级不得使用 Review Draft；完成自查后直接创建 Ready PR。', '正式 Ready 检查不接受草稿；A/S 转换前预检须显式使用 --allow-draft。']);
+  assert.deepEqual(bDraft, ['B级不得使用 Review Draft。完成实施自审、语义等价核验和终验后直接创建 Ready PR。', '正式 Ready 检查不接受草稿；A/S 转换前预检须显式使用 --allow-draft。']);
 });
 
 test('身份前缀与祖先版本按注入值判断', () => {

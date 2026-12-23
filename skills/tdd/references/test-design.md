@@ -4,6 +4,10 @@
 
 Before adding or changing a test, verification script, fixture or execution scope, read the relevant existing proof. Identify the concrete reachable failure new proof must detect or the confidence changed proof must preserve. Reuse the task or design contract for behavior, owner, observable seam, independent oracle and non-proof boundary. Missing behavior semantics return to the acceptance source; tests do not invent requirements.
 
+Ask what future failure would go undetected if you removed this check.
+If it only confirms a one-time change, keep the delivery evidence.
+Retain a regression test when the behavior still needs protection.
+
 - Reuse adequate proof. For a gap, extend an existing case or fixture when it gives the same evidence; add a separate test only for a distinct gap. Compare assertions and actual dependency boundaries before consolidating: similar actions may prove different risks.
 - Observe the real behavior boundary. Do not introduce an export, flag, wrapper or injection entry solely for tests when no production caller needs it.
 - Derive expectations independently from acceptance criteria, worked examples or an external contract. Recomputing the implementation, comparing a constant to itself or counting mock calls alone does not prove behavior.
@@ -26,7 +30,16 @@ Use the cheapest layer that directly observes the proposition. Add another layer
 
 Give each candidate seam a one-line note on what it catches and what it misses. A seam counts as agreed when the project's testing parameters say so; without that parameter, confirm the seams with the user before writing tests.
 
-Before writing, trace discovery and affected consumers to the intended execution scope under the project's policy. Choose preparation and data size for the proposition, including their repeated cost. Justify costly scenarios' trigger scope separately from their correctness value.
+A test worth keeping may only need to run on specific changes. Before
+writing it, trace affected consumers, shared dependencies, test discovery
+and fallback selection to the CI jobs that will run it. Which changes
+can break the behavior? Which unrelated changes will trigger the test?
+
+Consider how often CI will repeat setup, data preparation, execution and
+cleanup. A rollback test may need a real database. Which PRs could break
+that guarantee? Size fixtures for the behavior under test and
+choose the narrowest scope that covers the risk and meets project policy.
+Justify the trigger scope of expensive tests separately from their value.
 
 Keep the reuse/extend/new and scope decision once per coherent proof group in the existing task or design record. Revisit it for a new gap or observed cost; reconcile intended scope with the first required run or still-applicable evidence before handoff. This does not require a separate document, approval or benchmark.
 
