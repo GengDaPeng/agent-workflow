@@ -48,6 +48,7 @@ Skill 开头会写明它读取哪个参数文件、需要哪些参数；参数�
 
 2. 把 [`templates/`](templates/) 复制到仓库根，按项目填写：
    - `docs/agents/*.md`：只复制上表里已装 Skill 用到的。不需要的行删掉，Skill 按“缺省”列执行；行末括号标了某个 Skill 的，所列 Skill 都没装时才删掉该行。`model-routing.md` 是可选的多侧子代理模型与派发约定表，`git.md`、`control.md`、`review.md` 的“子代理模型”行指向它。
+   - [主控运行清单模板](templates/docs/agents/running-list.md)与 `control.md` 配套。项目可调整模板，实际清单只在 `control.md` 指定的不入库位置填写。同步 Skill 时不覆盖项目模板或本机清单。
    - `GEMINI.md`：可选的 Antigravity（Gemini 侧）客户端协作入口模板（分工、交付流、负责人把关与 3+1 熔断边界），按项目引用自身规范后使用。
    - `.agents/project.json`：共享脚本读的机器参数，字段见下节；`commentIdentityPrefix` 要与 `git.md` 的评论身份行一致。没有自己的 Ready 门禁就删掉 `readyCheck`，用共享的轻量检查。
    - `.github/pull_request_template.md`：`pr-body-check.js` 校验的四段。
