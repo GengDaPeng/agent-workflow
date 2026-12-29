@@ -38,6 +38,25 @@ test('current head 需要合法 PASS 凭据；B级免检；祖先版本由注入
   assert.deepEqual(check([{ body: reviewBody() }], { expectedHead: 'short' }), ['缺少当前 PR head，无法校验独立复核评论。']);
 });
 
+test('最新阻断不能回退到旧 PASS，缺失或写错 RR 须修正，另发有效结论后恢复', () => {
+  const pass = { body: reviewBody() };
+  const must = reviewBody({ tag: 'RECHECK', status: 'MUST', conclusion: '仍需修改' });
+  for (const suffix of ['', '[RR-X]', '[RR-12345]', ' RR-001', '：RR-001']) {
+    const broken = { body: must.replace('[RR-001]', suffix) };
+    assert.equal(readReviewCredential(broken, 1), null);
+    assert.match(check([pass, broken]).join('\n'), /评论 2.*修正/);
+    assert.deepEqual(check([pass, broken, pass]), []);
+  }
+  assert.match(check([pass, { body: must }]).join('\n'), /独立通过凭据/);
+  const marker = '评论者：demo-model\n[RECHECK][MUST]';
+  assert.match(check([pass, { body: '<!-- note -->\n' + marker }]).join('\n'), /请修正/);
+  assert.match(check([pass, { body: marker.replace('RECHECK', 'REVIEW') + '[RR-2]' }]).join('\n'), /请修正/);
+  for (const body of ['> ' + marker.replace('\n', '\n> '), '<!--' + marker + '-->',
+    '~~~\n' + marker + '\n~~~', '讨论\n' + marker, marker.replace('\n', '\n    '), marker.replace('demo-', 'other-')]) {
+    assert.deepEqual(check([pass, { body }], { identityPrefix: 'demo' }), []);
+  }
+});
+
 function runCli(script, body, cwd) {
   fs.writeFileSync(path.join(cwd, 'body.md'), body);
   fs.writeFileSync(path.join(cwd, 'manifest.json'), JSON.stringify({

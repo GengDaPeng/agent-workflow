@@ -5,6 +5,8 @@ const { execFile } = require('node:child_process');
 const { promisify, parseArgs } = require('node:util');
 const { setTimeout: sleep } = require('node:timers/promises');
 
+const { readReviewCredential } = require('./pr-comments-check');
+
 const exec = promisify(execFile);
 const TYPES = {
   developer: new Set(['REVIEW', 'RECHECK']),
@@ -59,12 +61,8 @@ async function gh(args) {
 function commentType(body) {
   // 只检查固定头部，避免把正文里引用的标签当成事件。
   const header = String(body || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).slice(0, 2);
-  for (const line of header) {
-    if (line === '[FIX-REPLY]') return 'FIX-REPLY';
-    const match = line.match(/^\[(REVIEW|RECHECK)\]\[(?:MUST|PASS)\](?:\[RR-\d+\])*$/);
-    if (match) return match[1];
-  }
-  return null;
+  if (header.includes('[FIX-REPLY]')) return 'FIX-REPLY';
+  return readReviewCredential({ body }, 0)?.tag ?? null;
 }
 
 async function main() {

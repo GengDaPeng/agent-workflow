@@ -3,7 +3,7 @@
 /**
  * 作用：校验 REVIEW / RECHECK 正文字段，并提取适用于 current head 的独立通过凭据。
  * 触发：CLI 校验正文文件 / 发布回读；Ready 检查调用通过凭据检查。不重建评论语义闭环。
- * 逻辑：只核对评论身份、任务分级、审查 / 复核版本、通过结论和版本对 current head 的适用性。
+ * 逻辑：核对最新审查信号的评论身份、任务分级、审查 / 复核版本、通过结论和版本对 current head 的适用性。
  * 身份前缀来自 .agents/project.json 的 commentIdentityPrefix；未配置时接受任意“<项目>-<模型ID>”。
  * 信任模型：身份行由作者自己声明，不核对 GitHub 账号（多个代理可共用一个账号）；它用于区分代理，
  * 不作为安全边界，防的是失误，不是恶意。
@@ -89,12 +89,18 @@ function versionIsAncestor(version, descendant, isReviewVersionAncestor) {
   return verdict === true || (verdict && verdict.ancestor === true);
 }
 
-function readReviewCredential(comment, index, { identityPrefix } = {}) {
+function readReviewSignal(comment, index, { identityPrefix } = {}) {
   const body = withoutCodeBlocks(comment?.body || '');
   const line = firstLine(body).trim();
   const reviewHeader = line.match(REVIEW_RE);
   const recheckHeader = line.match(RECHECK_RE);
-  if (!reviewHeader && !recheckHeader) return null;
+  if (!reviewHeader && !recheckHeader) {
+    // 明确的阻断头写错时，不能把先前的 PASS 当作最新结论。
+    if (/^\[(?:REVIEW|RECHECK)\]\[MUST\]/.test(line) && hasAgentIdentity(body, identityPrefix)) {
+      return { index, malformedBlocker: true };
+    }
+    return null;
+  }
 
   const tag = reviewHeader ? 'REVIEW' : 'RECHECK';
   const header = reviewHeader || recheckHeader;
@@ -112,8 +118,10 @@ function readReviewCredential(comment, index, { identityPrefix } = {}) {
   };
 }
 
-function unique(values) {
-  return Array.from(new Set(values));
+// 发布、计轮和等待只接受协议规定的头部。
+function readReviewCredential(comment, index, options) {
+  const signal = readReviewSignal(comment, index, options);
+  return signal?.malformedBlocker ? null : signal;
 }
 
 function credentialErrors(credential, { expectedHead, taskLevel, isReviewVersionAncestor }) {
@@ -152,21 +160,18 @@ function checkCurrentHeadReview(comments, {
     return ['缺少当前 PR head，无法校验独立复核评论。'];
   }
 
-  const credentials = comments
-    .map((comment, index) => readReviewCredential(comment, index, { identityPrefix }))
-    .filter(Boolean);
-  const passes = credentials.filter(({ status }) => status === 'PASS');
   const missingPass = `${taskLevel} PR 必须存在适用于当前 PR head ${expectedHead} 的独立通过凭据。`;
-  if (passes.length === 0) return [missingPass];
-
-  const candidateErrors = [];
-  for (const credential of passes) {
-    const errors = credentialErrors(credential, { expectedHead, taskLevel, isReviewVersionAncestor });
-    if (errors.length === 0) return [];
-    candidateErrors.push(...errors);
+  for (let index = comments.length - 1; index >= 0; index--) {
+    const latest = readReviewSignal(comments[index], index, { identityPrefix });
+    if (!latest) continue;
+    if (latest.malformedBlocker) {
+      return [`评论 ${index + 1} 的阻断头格式错误，请修正 REVIEW / RECHECK 头和对应的 RR 编号。`];
+    }
+    if (latest.status !== 'PASS') return [missingPass];
+    const errors = credentialErrors(latest, { expectedHead, taskLevel, isReviewVersionAncestor });
+    return errors.length ? [...errors, missingPass] : [];
   }
-
-  return unique([...candidateErrors, missingPass]);
+  return [missingPass];
 }
 
 function main(argv = process.argv.slice(2), config = installedProjectConfig()) {
