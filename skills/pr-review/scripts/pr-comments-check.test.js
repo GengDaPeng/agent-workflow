@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { checkCurrentHeadReview, readReviewCredential } = require('./pr-comments-check');
+const { checkCurrentHeadReview, readReviewCredential, readReviewSignal } = require('./pr-comments-check');
 
 const HEAD = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
@@ -49,6 +49,12 @@ test('最新阻断不能回退到旧 PASS，缺失或写错 RR 须修正，另�
   }
   assert.match(check([pass, { body: must }]).join('\n'), /独立通过凭据/);
   const marker = '评论者：demo-model\n[RECHECK][MUST]';
+  for (const prefix of ['<!-- note -->', '\u00a0']) {
+    const comment = { body: marker.replace('[RECHECK]', prefix + '[RECHECK]') };
+    assert.deepEqual(readReviewSignal(comment, 1, { identityPrefix: 'demo' }), { index: 1, malformedBlocker: true });
+    assert.equal(readReviewCredential(comment, 1), null);
+    assert.match(check([pass, comment]).join('\n'), /评论 2.*修正/);
+  }
   assert.match(check([pass, { body: '<!-- note -->\n' + marker }]).join('\n'), /请修正/);
   assert.match(check([pass, { body: marker.replace('RECHECK', 'REVIEW') + '[RR-2]' }]).join('\n'), /请修正/);
   for (const body of ['> ' + marker.replace('\n', '\n> '), '<!--' + marker + '-->',

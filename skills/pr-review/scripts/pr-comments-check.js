@@ -239,5 +239,6 @@ module.exports = {
   checkCurrentHeadReview,
   main,
   readReviewCredential,
+  readReviewSignal,
   versionIsAncestor,
 };
