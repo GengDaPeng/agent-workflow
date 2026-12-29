@@ -79,7 +79,8 @@ test('explicit starting comment catches replies already present at startup', () 
 test('all pages are consumed; quoted tags in ordinary comments are ignored', () => {
   const old = Array.from({ length: 100 }, (_, i) => comment(i + 1, '[REVIEW][PASS]'));
   const quoted = { ...comment(102, '[REVIEW][PASS]'), body: '普通评论\n\n正文如下：\n[REVIEW][PASS]' };
-  const comments = [...old, comment(101, '[REVIEW][PASS]'), quoted];
+  const comments = [...old, comment(101, '[REVIEW][PASS]'), quoted,
+    comment(103, '[RECHECK][PASS]'), comment(104, '[RECHECK][MUST]')];
   const result = run('developer', [{ comments: old }, { comments }, { comments, state: 'closed' }]);
   assert.deepEqual(result.events.map(e => e.id), [101]);
 });
